@@ -16,15 +16,15 @@ class CreateTableJob extends Migration
         Schema::create('jobs', function (Blueprint $table) {
             $table->string('job_code')->primary();
             $table->unsignedBigInteger('client');
-            $table->string('job');
+            $table->unsignedBigInteger('job');
             $table->string('job_location');
             $table->text('description');
             $table->text('analysis')->nullable();
-            $table->enum('status' , ['wait' , 'process' , 'visit' , 'done' , 'cancel'])->default('wait');
             $table->text('denied_description')->nullable();
             $table->softDeletes();
             $table->timestamps();
             
+            $table->foreign('job')->on('job_services')->references('id');
             $table->foreign('client')->on('customers')->references('id');
         });
     }
