@@ -1,6 +1,12 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\JobController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\StaffController;
+use App\Http\Controllers\TokenController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +20,82 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+Route::post('token' , [TokenController::class , 'request']);
+
+Route::post('login' , [AuthController::class , 'login']);
+
+/*
+  Url only authenticated
+*/ 
+
+Route::group([
+  'middleware' => 'auth:sanctum'
+] , function (){
+
+  Route::get('me' , [AccountController::class , 'me']);
+
+  Route::group([
+    'middleware' => 'admin',
+    'prefix'  => 'customer'
+  ] , function () {
+
+    Route::get('{customer}/restore' , [CustomerController::class , 'restore']);
+
+  });
+
+  Route::group([
+    'middleware' => 'admin',
+    'prefix'  => 'staff'
+  ] , function () {
+
+    Route::get('{staff}/restore' , [StaffController::class , 'restore']);
+
+  });
+
+  Route::prefix('job')
+    ->group(function () {
+
+    Route::middleware('admin')->group(function() {
+      Route::get('/' , [JobController::class , 'index']);
+      Route::delete('{job}' , [JobController::class , 'destroy']);
+      Route::get('{job}/restore' , [JobController::class , 'restore']);
+    });
+
+    Route::middleware('customer')->group(function () {
+      Route::get('{job}/status' , [JobController::class , 'statusjob']);
+      Route::post('/' , [JobController::class , 'store']);
+    });
+
+  });
+
+  Route::prefix('schedule')
+    ->group(function() {
+      
+      Route::middleware('admin')
+        ->group(function() {
+          Route::post('{schedule}/staff' , [ScheduleController::class , 'storestaff']);
+          Route::delete('{schedule}/staff' , [ScheduleController::class , 'deletestaff']);
+        });
+
+  });
+
+  Route::
+    resource('customer' , CustomerController::class)
+      ->middleware('admin')->only(['index' , 'update' , 'destroy' , 'store']);
+  
+  Route::
+    resource('staff' , StaffController::class)
+      ->middleware('admin');
+  
+  Route::
+    resource('job' , JobController::class)
+      ->only(['update' , 'destroy']);
+
+  Route::
+    resource('schedule' , ScheduleController::class)
+      ->middleware('admin')->only(['index' , 'update' , 'store']);
+  
+  Route::delete('token/revoke' , [TokenController::class , 'revoke']);
+  Route::delete('logout' , [AuthController::class , 'logout']);
+
 });
