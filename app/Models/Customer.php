@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Models;
+
+use App\Http\Traits\customModelHelper;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Customer extends Model
+{
+    use HasFactory,
+        customModelHelper, 
+        SoftDeletes;
+
+    protected $fillable = ['name' , 'address'];
+
+    protected $hidden = ['password' , 'id'];
+
+    /*
+    * Relation Model
+    */ 
+
+    public function contacts() {
+      return $this->morphMany( Contact::class , 'contactable' );
+    }
+
+    public function user() {
+      return $this->hasOne(User::class);
+    }
+
+}
