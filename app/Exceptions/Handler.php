@@ -38,4 +38,15 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    public function render($request, Throwable $e)
+    {
+      
+      if( ($e instanceof \Illuminate\Session\TokenMismatchException ) ) {
+        return response([ 'session' => 'Session invalid' , $e->getCode() ] , 410);
+      }
+
+      return parent::render( $request , $e );
+
+    }
 }
