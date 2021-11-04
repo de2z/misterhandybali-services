@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\StaffController;
@@ -31,6 +32,15 @@ Route::post('login' , [AuthController::class , 'login']);
 Route::group([
   'middleware' => 'auth:sanctum'
 ] , function (){
+
+  // Route for global response like count data , search
+  
+  Route::prefix('global')->group( function (){
+
+    Route::get('count' , [GlobalController::class , 'count']);
+    Route::get('search' , [GlobalController::class , 'search']);
+
+  });
 
   Route::get('me' , [AccountController::class , 'me']);
 
