@@ -6,8 +6,10 @@ use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Searchable\Searchable;
+use Spatie\Searchable\SearchResult;
 
-class Staff extends Model
+class Staff extends Model implements Searchable
 {
     use HasFactory,
         SoftDeletes,
@@ -22,5 +24,17 @@ class Staff extends Model
     public function contacts() {
       return $this->morphMany( Contact::class , 'contactable' );
     }
+
+    // Spatie Helper Searchable model
+     
+    public function getSearchResult(): SearchResult {
+
+      return new SearchResult(
+        $this,
+        $this->name,
+        '/' . $this->id
+      );
+
+    } 
 
 }

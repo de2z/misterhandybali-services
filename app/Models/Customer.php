@@ -6,8 +6,10 @@ use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Searchable\Searchable;
+use Spatie\Searchable\SearchResult;
 
-class Customer extends Model
+class Customer extends Model implements Searchable
 {
     use HasFactory,
         customModelHelper, 
@@ -28,5 +30,17 @@ class Customer extends Model
     public function user() {
       return $this->hasOne(User::class);
     }
+
+    // Spatie Helper Searchable model
+
+    public function getSearchResult(): SearchResult {
+
+      return new SearchResult(
+        $this,
+        $this->name,
+        '/' . $this->id
+      );
+
+    } 
 
 }
