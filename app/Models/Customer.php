@@ -17,7 +17,8 @@ class Customer extends Model implements Searchable
 
     protected $fillable = ['name' , 'address'];
 
-    protected $hidden = ['password' , 'id'];
+    protected $hidden = ['id' , 'deleted_at'];
+    
 
     /*
     * Relation Model
