@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TokenController;
 use Illuminate\Support\Facades\Route;
@@ -33,9 +34,9 @@ Route::group([
   'middleware' => 'auth:sanctum'
 ] , function (){
 
-  // Route for global response like count data , search
+  // Route for global response like count data , search, only access for admin
   
-  Route::prefix('global')->group( function (){
+  Route::prefix('resource')->middleware('admin')->group( function (){
 
     Route::get('count' , [GlobalController::class , 'count']);
     Route::get('search' , [GlobalController::class , 'search']);
@@ -103,7 +104,11 @@ Route::group([
 
   Route::
     resource('schedule' , ScheduleController::class)
-      ->middleware('admin')->only(['index' , 'update' , 'store']);
+      ->middleware('admin')->only(['index' , 'update' , 'store' , 'destroy']);
+    
+  Route::
+    resource('service' , ServiceController::class)
+      ->middleware('admin')->only(['index' , 'update' , 'store' , 'destroy']);
   
   Route::delete('token/revoke' , [TokenController::class , 'revoke']);
   Route::delete('logout' , [AuthController::class , 'logout']);
