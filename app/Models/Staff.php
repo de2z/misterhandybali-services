@@ -17,12 +17,16 @@ class Staff extends Model implements Searchable
     
     protected $table = 'staffs';
 
-    protected $fillable = ['name' , 'address'];
+    protected $fillable = ['name'];
     
     // Relation Model
 
     public function contacts() {
       return $this->morphMany( Contact::class , 'contactable' );
+    }
+
+    public function services() {
+      return $this->hasMany( StaffService::class );
     }
 
     // Spatie Helper Searchable model

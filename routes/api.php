@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('token' , [TokenController::class , 'request']);
 
-Route::post('login' , [AuthController::class , 'login']);
+Route::post('login' , [AuthController::class , 'login'])->name('login');
 
 /*
   Url only authenticated
@@ -88,6 +89,15 @@ Route::group([
           Route::delete('{schedule}/staff' , [ScheduleController::class , 'deletestaff']);
         });
 
+  });
+
+  Route::prefix('contact')->middleware('admin')->group(function () {
+  
+    Route::get('{contact}/check' , [ContactController::class , 'check']);
+    Route::put('{contact}' , [ContactController::class , 'update']);
+    Route::put('{contact}/verified' , [ContactController::class , 'verified']);
+    Route::get('{staff}/staff' , [ContactController::class , 'staff']);
+  
   });
 
   Route::

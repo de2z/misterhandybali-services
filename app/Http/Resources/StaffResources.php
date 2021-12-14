@@ -15,17 +15,16 @@ class StaffResources extends JsonResource
     public function toArray($request)
     {
         return [
+          'id'        => $this->id,
           'nama'      => $this->name,
-          'alamat'    => $this->address,
-          'createdAt' => $this->created_at,
-          'updatedAt' => $this->updated_at,
-          'kontak'    => $this->contacts ? 
-            $this->contacts->map(function ($contact) {
-              return [
-                $contact->type => $contact->contact,
-                'verified' => $contact->verified
-              ];
-            }) : []
+          'aktif'     => $this->is_active,
+          'jasa'      => collect($this->services)->map(function($val) {
+            return ['id' => $val->service->id , 'jasa' => $val->service->name];
+          }),
+          'kontak'    => collect($this->contacts)->groupBy('type')->map( function ($val){
+            return $val[0]->contact;
+          }),
+
         ];
     }
 }

@@ -23,7 +23,7 @@ trait ControllerHelper {
 
   }
 
-  public function modelUpdateHasChanged( Model $model , $request ,$column = null ) {
+  public function modelUpdateHasChanged( Model $model , $request ,$column = [] ) {
     
     array_map( function ($key , $val) use ($model , $column) {
       if( array_search($key , $column) ){

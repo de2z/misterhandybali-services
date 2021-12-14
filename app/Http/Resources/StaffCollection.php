@@ -17,8 +17,21 @@ class StaffCollection extends ResourceCollection
     public function toArray($request)
     {
         $collection = [
-          'data'  => $this->resource->map(function ($val) use ($request) {
-            return ( new StaffResources( $val ) )->toArray($request);
+          'data'  => $this->resource->map(function ($val) {
+            return [
+              'id'        => $val->id,
+              'nama'      => $val->name,
+              'createdAt' => $val->created_at,
+              'updatedAt' => $val->updated_at,
+              'aktif'     => $val->is_active,
+              'jasa'      => collect($val->services)->map(function($val) {
+                return $val->service->name;
+              }),
+              'kontak'    => collect($val->contacts)->groupBy('type')->map( function ($val){
+                return $val[0]->contact;
+              }),
+    
+            ];
           })
         ];
 

@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\StaffCollection;
+use App\Http\Resources\StaffResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Contact;
 use App\Models\Staff;
+use App\Models\StaffService;
+use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StaffController extends Controller
 {
@@ -33,50 +37,67 @@ class StaffController extends Controller
 
     public function store(Request $request) {
 
-      return $this->wrapperTransaction($request , 
-        [
-          [
-            'name'      => 'required',
-            'address'   => 'required',
-            'phone'     => 'required|unique:contacts,contact',
-          ]
-        ],
-        [
-          'query' => function() use ($request) {
+      $request->validate([
+        'name'    => 'required',
+        'services' => 'required|exists:job_services,id',
+        'phone'   => 'required',
+        'address' => 'required',
+      ]);
 
-            $staffCreated = Staff::create($request->only(['name' , 'address']));
-            
-            $contact = new Contact([
-              'type'        => 'phone',
-              'contact'     => $request->phone,
-              'verified'    => 0,
-            ]);
+      DB::beginTransaction();
 
-            $contact = $staffCreated->contacts()->save($contact);
+      try {
 
-          },
-          
-          'success' => function( $data ) {
+        $staff = Staff::create($request->only('name'));
 
-            return $this->dataResponse([
-              'nama'  => $data->name,
-              'status' => 'success'
-            ] , 202);
+        $this
+          ->upsertJobService($request->services, $staff->id);
 
-          },
+        $address = new Contact([
+          'type'      => 'address',
+          'contact'   => $request->address,
+          'verified'  => 0, 
+        ]);
+        
+        $staff->contacts()->save($address);
 
-          'error' => function ($err) {
-            return $this->errorResponse('Server error !' , 500);
-          }
-        ]
-      );
+        $phone = new Contact([
+          'type'    => 'phone',
+          'contact' => $request->phone,
+          'verified'=> 0,
+        ]);
+
+        $staff->contacts()->save($phone);
+
+        DB::commit();
+
+        return $this->successResponse([
+          'nama' => $staff->name,
+        ] , 200);
+
+      }catch (Exception $exc) {
+        DB::rollBack();
+        return $this->errorResponse('Failed Insert Data !', 500);
+      }
 
     }
 
     public function update( Request $request , Staff $staff ) {
 
-      return $this
-        ->modelUpdateHasChanged( $staff , $request , ['name' , 'address'] );
+      DB::beginTransaction();
+
+      try {
+
+        $staff->update($request->only('name'));
+        $this
+          ->upsertJobService($request->services, $staff->id);
+        
+        // $staff->contacts()->assoic
+
+      }catch (Exception $exc) {
+        DB::rollBack();
+        return $this->errorResponse('server error !' , 500);
+      }
 
     }
 
@@ -100,6 +121,26 @@ class StaffController extends Controller
       
       return !$restored ? $this->errorResponse('Failed Restore Data !' , 500) : 
         $this->successResponse('Restore ' . $staff->name . ' Successfully' , 202 );
+
+    }
+
+    public function show(Staff $staff , Request $request){
+      
+      return $this->dataResponse(( new StaffResources($staff) )->toArray($request));
+
+    }
+
+    // private function
+
+    public function upsertJobService ( $services = [], $id ) {
+
+      $data = [];
+
+      foreach ( $services as $service ) {
+        $data[] = [ 'staff_id' => $id, 'job_service_id' => $service ];
+      }
+      
+      StaffService::upsert($data  , ['staff_id'] , ['job_service_id']);
 
     }
 

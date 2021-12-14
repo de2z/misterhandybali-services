@@ -24,4 +24,9 @@ class Contact extends Model
       return $this->morphTo();
     }
 
+    public function getRouteKeyName()
+    {
+        return "contact";
+    }
+
 }
