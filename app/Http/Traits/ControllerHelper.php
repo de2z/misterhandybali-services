@@ -23,18 +23,18 @@ trait ControllerHelper {
 
   }
 
-  public function modelUpdateHasChanged( Model $model , $request ,$column = [] ) {
+  public function modelUpdateHasChanged( Model $model , $request ) {
     
-    array_map( function ($key , $val) use ($model , $column) {
-      if( array_search($key , $column) ){
+    array_map( function ($key , $val) use ($model , $request) {
+      if( in_array($key , array_keys($request->all())) ){
         $model->{$key}  = $val;
       }
     } , array_keys($request->all()) ,$request->all() );
 
     $model->save();
-
-    if( $model->wasChanged($column) ) {
-      return response('Update Successfully !' , 202);
+    
+    if( $model->wasChanged() ) {
+      return response('Update Successfully !' , 200);
     }else{
       return response('Nothing Changed' , 202);
     }
