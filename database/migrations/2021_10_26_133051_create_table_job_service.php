@@ -17,6 +17,9 @@ class CreateTableJobService extends Migration
             $table->id();
             $table->string('name');
             $table->tinyInteger('parent_id')->unsigned()->nullable();
+            $table->string('price_as_off')->nullable();
+            $table->integer('price')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
