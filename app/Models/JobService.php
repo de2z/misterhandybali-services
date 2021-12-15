@@ -12,9 +12,9 @@ class JobService extends Model
         customModelHelper;
 
     
-    protected $fillable = ['name' , 'parent_id'];
+    protected $fillable = ['name' , 'parent_id' , 'price_as_off' , 'price' , 'description'];
 
-    protected $hidden = ['parent_id'];
+    protected $hidden = ['created_at' , 'updated_at'];
 
     // Relation
 
