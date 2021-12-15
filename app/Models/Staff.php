@@ -17,7 +17,7 @@ class Staff extends Model implements Searchable
     
     protected $table = 'staffs';
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name' , 'is_active'];
     
     // Relation Model
 

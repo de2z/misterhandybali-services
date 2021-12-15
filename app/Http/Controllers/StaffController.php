@@ -53,27 +53,14 @@ class StaffController extends Controller
         $this
           ->upsertJobService($request->services, $staff->id);
 
-        $address = new Contact([
-          'type'      => 'address',
-          'contact'   => $request->address,
-          'verified'  => 0, 
+        $staff->contacts()->saveMany([
+          new Contact([ 'type' => 'address', 'contact' => $request->address, 'verified' => 0 ]),
+          new Contact([ 'type' => 'phone', 'contact' => $request->phone, 'verified'=> 0 ])
         ]);
-        
-        $staff->contacts()->save($address);
-
-        $phone = new Contact([
-          'type'    => 'phone',
-          'contact' => $request->phone,
-          'verified'=> 0,
-        ]);
-
-        $staff->contacts()->save($phone);
 
         DB::commit();
 
-        return $this->successResponse([
-          'nama' => $staff->name,
-        ] , 200);
+        return $this->successResponse($staff->name, 200);
 
       }catch (Exception $exc) {
         DB::rollBack();
@@ -84,20 +71,7 @@ class StaffController extends Controller
 
     public function update( Request $request , Staff $staff ) {
 
-      DB::beginTransaction();
-
-      try {
-
-        $staff->update($request->only('name'));
-        $this
-          ->upsertJobService($request->services, $staff->id);
-        
-        // $staff->contacts()->assoic
-
-      }catch (Exception $exc) {
-        DB::rollBack();
-        return $this->errorResponse('server error !' , 500);
-      }
+      return $this->modelUpdateHasChanged($staff , $request);
 
     }
 
@@ -132,7 +106,7 @@ class StaffController extends Controller
 
     // private function
 
-    public function upsertJobService ( $services = [], $id ) {
+    private function upsertJobService ( $services = [], $id ) {
 
       $data = [];
 
