@@ -6,11 +6,11 @@ namespace App\Http\Traits;
 trait useResponse{
 
   public function errorResponse($message = null , $status = 400) {
-    return \response( [ $message , 'status' => 'error'] , $status );
+    return \response( [ "response" => $message , 'status' => 'error'] , $status );
   }
 
   public function successResponse($message = null , $status = 200) {
-    return \response( [ $message , 'status' => 'success'] , $status );
+    return \response( [ "response" => $message , 'status' => 'success'] , $status );
   }
 
   public function dataResponse( $data , $status = 200 ) {
