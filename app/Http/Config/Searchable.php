@@ -6,7 +6,7 @@ class Searchable {
 
   public const CUSTOMERS = ['name' , 'address' , 'contacts.contact' , 'user.username'];
 
-  public const STAFFS = ['name' , 'address' , 'contacts.contact'];
+  public const VENDORS = ['name' , 'address' , 'contacts.contact'];
 
   public const JOBS = ['job_code' , 'client.name' , 'job' , 'status'];
 

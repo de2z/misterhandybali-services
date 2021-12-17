@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use App\Http\Traits\usePagination;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class StaffCollection extends ResourceCollection
+class VendorCollection extends ResourceCollection
 {
   use usePagination;
     /**

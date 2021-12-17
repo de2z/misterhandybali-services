@@ -5,17 +5,12 @@ namespace App\Models;
 use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Searchable\Searchable;
-use Spatie\Searchable\SearchResult;
+use Illuminate\Http\Request;
 
-class Staff extends Model implements Searchable
+class Vendor extends Model
 {
-    use HasFactory,
-        SoftDeletes,
+    use HasFactory, 
         customModelHelper;
-    
-    protected $table = 'staffs';
 
     protected $fillable = ['name' , 'is_active'];
     
@@ -26,7 +21,7 @@ class Staff extends Model implements Searchable
     }
 
     public function services() {
-      return $this->hasMany( StaffService::class );
+      return $this->hasMany( VendorService::class );
     }
 
     // Spatie Helper Searchable model

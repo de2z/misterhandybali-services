@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTableStaffSchedule extends Migration
+class CreateTableVendorSchedule extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +13,12 @@ class CreateTableStaffSchedule extends Migration
      */
     public function up()
     {
-        Schema::create('staff_schedules', function (Blueprint $table) {
+        Schema::create('vendor_schedules', function (Blueprint $table) {
             $table->string('schedule');
-            $table->unsignedBigInteger('staff');
+            $table->foreignId('vendor_id');
 
-            $table->primary(['schedule' , 'staff']);
+            $table->primary(['schedule' , 'vendor_id']);
             $table->foreign('schedule')->references('schedule_code')->on('schedules');
-            $table->foreign('staff')->references('id')->on('customers');
         });
     }
 
@@ -30,6 +29,6 @@ class CreateTableStaffSchedule extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('staff_schedules');
+        Schema::dropIfExists('vendor_schedules');
     }
 }
