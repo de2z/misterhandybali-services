@@ -8,8 +8,8 @@ use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ServiceController;
-use App\Http\Controllers\StaffController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,11 +57,9 @@ Route::group([
 
   Route::group([
     'middleware' => 'admin',
-    'prefix'  => 'staff'
+    'prefix'  => 'vendor'
   ] , function () {
-
-    Route::get('{staff}/restore' , [StaffController::class , 'restore']);
-
+    Route::get('{vendor}/restore' , [VendorController::class , 'restore']);
   });
 
   Route::prefix('job')
@@ -94,9 +92,9 @@ Route::group([
   Route::prefix('contact')->middleware('admin')->group(function () {
   
     Route::get('{contact}/check' , [ContactController::class , 'check']);
-    Route::put('{contact}' , [ContactController::class , 'update']);
+    Route::post('{type}/{type_id}' , [ContactController::class, 'store'])->where(['type' => 'vendor|customer']);
+    Route::put('{contact}/update' , [ContactController::class , 'update']);
     Route::put('{contact}/verified' , [ContactController::class , 'verified']);
-    Route::get('{staff}/staff' , [ContactController::class , 'staff']);
   
   });
 
@@ -105,7 +103,7 @@ Route::group([
       ->middleware('admin')->only(['index' , 'update' , 'destroy' , 'store']);
   
   Route::
-    resource('staff' , StaffController::class)
+    resource('vendor' , VendorController::class)
       ->middleware('admin');
   
   Route::
@@ -119,7 +117,7 @@ Route::group([
   Route::
     resource('service' , ServiceController::class)
       ->middleware('admin')->only(['index' , 'update' , 'store' , 'destroy']);
-  
+      
   Route::delete('token/revoke' , [TokenController::class , 'revoke']);
   Route::delete('logout' , [AuthController::class , 'logout']);
 
