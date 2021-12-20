@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Contact;
+use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Testing\Fluent\Concerns\Has;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class TokenController extends Controller
 {
@@ -35,6 +40,26 @@ class TokenController extends Controller
       $user->currentAccessToken()->delete();
 
       return response([] , 202);
+
+    }
+
+    public function customer(Request $request , User $user) {
+    
+      $user->tokens()->delete();
+
+      $token = $user->createToken($request->device, ['load_mobile _resources'])->plainTextToken;
+      
+      return response([
+        'token' => $token,
+        'type' => 'Bearer',
+        'user' => $user->customer
+      ]);
+
+    }
+
+    public function checktoken(User $user) {
+
+      return $user->tokens()->exists() ? response('Token Already Exists' , 409) : response(null , 202);
 
     }
 

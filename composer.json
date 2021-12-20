@@ -11,7 +11,9 @@
         "laravel/framework": "^8.54",
         "laravel/sanctum": "^2.11",
         "laravel/tinker": "^2.5",
-        "spatie/laravel-searchable": "^1.10"
+        "propaganistas/laravel-phone": "^4.3",
+        "spatie/laravel-searchable": "^1.10",
+        "taylornetwork/laravel-username-generator": "^2.6"
     },
     "require-dev": {
         "facade/ignition": "^2.5",

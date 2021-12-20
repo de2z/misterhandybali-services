@@ -18,7 +18,13 @@ class CustomerCollection extends ResourceCollection
     {
         $collection = [
           'data'  => $this->resource->map(function ($val) use ($request) {
-            return ( new CustomerResource( $val ) )->toArray($request);
+            return [
+              'id'  => $val->id,
+              'name' => $val->name,
+              'alamat' => $val->address,
+              'createdAt' => $val->created_at,
+              'updatedAt' => $val->updated_at,
+            ];
           })
         ];
 

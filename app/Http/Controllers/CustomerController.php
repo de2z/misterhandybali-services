@@ -9,7 +9,10 @@ use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use TaylorNetwork\UsernameGenerator\Facades\UsernameGenerator;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class CustomerController extends Controller
 {
@@ -36,62 +39,47 @@ class CustomerController extends Controller
 
     public function store( Request $request ) {
       
-      return $this->wrapperTransaction( $request , 
+      $request->validate([
+        'name' => 'required',
+        'address' => 'nullable',
+        'phone'   => 'required|phone:ID|unique:contacts,contact',
+        'password' => 'required',
+      ] , [
+        'phone.phone' => 'Not valid number from indonesia !',
+        'phone.unique' => 'Phone already used !'
+      ]);
+
+      $result = DB::transaction( function() use ($request) {
+        
+        $customer = Customer::create([
+          'name' => $request->name,
+          'address' => $request->address ?? null,
+        ]);
+
+        $customer->user()->create([
+          'username' => UsernameGenerator::generate($customer->name),
+          'password' => Hash::make($request->password),
+        ]);
+
+        $customer->contacts()->save( 
+          new Contact([ 
+            'type' => 'phone', 
+            'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational(),
+          ])
+        );
+
+        return $customer;
+
+      });
       
-        [
-          [
-            'name'      => 'required',
-            'address'   => 'required',
-            'username'  => 'required|unique:users,username',
-            'password'  => 'required|confirmed',
-            'phone'     => 'required|unique:contacts,contact',
-          ]
-        ],
+      return $result ? $this->successResponse() : $this->errorResponse(null , 500);
 
-        [
-          'query'   => function () use ($request) {
-            
-            $createCustomer = Customer::create( $request->only(['name' , 'address']) );
-
-            User::create([
-              'customer_id' => $createCustomer->id,
-              'username'    => $request->username,
-              'password'    => Hash::make($request->password),
-              'type'        => 'customer'
-            ]);
-      
-            $contact = new Contact([
-              'type'        => 'phone',
-              'contact'     => $request->phone,
-              'verified'    => 0,
-            ]);
-
-            $contact = $createCustomer->contacts()->save($contact);
-            
-          },
-
-          'success' => function( $data ) {
-
-            return $this->dataResponse([
-              'nama'  => $data->name,
-              'status' => 'success'
-            ] , 202);
-
-          },
-
-          'error' => function ($err) {
-            return $this->errorResponse('Server error !' , 500);
-          }
-
-        ]
-      );  
-      
     }
 
     public function update( Request $request , Customer $customer ) {
-
+      
       return $this
-        ->modelUpdateHasChanged( $customer , $request , ['name' , 'address'] );
+        ->modelUpdateHasChanged( $customer , $request);
 
     }
 
@@ -119,6 +107,48 @@ class CustomerController extends Controller
       
       return !$restored ? $this->errorResponse('Failed Restore Data !' , 500) : 
         $this->successResponse('Restore ' . $customer->name . ' Successfully' , 202 );
+
+    }
+
+    public function contact(Customer $customer) {
+      
+      $collection = collect( $customer->contacts )->map(function ($val) {
+        return [
+          $val->type => $val->contact
+        ];
+      });
+
+      return response($collection);
+
+    }
+
+    public function credential(Request $request) {
+      
+      $request->validate([
+        'login' => 'required',
+        'password' => 'required',
+        'device' => 'required',
+      ]);
+
+      $login = User::
+        where('username' , $request->login)
+        ->where('type', 'customer')
+        ->first();
+
+      if( $login == null ) {
+        $login = Contact::where('contactable_type' , Customer::class)
+          ->where('contact' , PhoneNumber::make($request->login , 'ID')->formatInternational())
+          ->first();
+
+        $login = Customer::find($login->contactable_id)->user;
+
+      }
+
+      if( $login === null ) return response('User not found !' , 404);
+
+      if( !Hash::check( $request->password, $login->password ) ) return response('Password not match !' , 422);
+
+      return response( $login );
 
     }
 

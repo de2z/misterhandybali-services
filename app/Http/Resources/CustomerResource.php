@@ -15,17 +15,11 @@ class CustomerResource extends JsonResource
     public function toArray($request)
     {
         return [
-          'nama'      => $this->name,
-          'alamat'    => $this->address,
+          'id'  => $this->id,
+          'name' => $this->name,
+          'alamat' => $this->address,
           'createdAt' => $this->created_at,
           'updatedAt' => $this->updated_at,
-          'kontak'    => $this->contacts ? 
-            $this->contacts->map(function ($contact) {
-              return [
-                $contact->type => $contact->contact,
-                'verified' => $contact->verified
-              ];
-            }) : []
         ];
     }
 }
