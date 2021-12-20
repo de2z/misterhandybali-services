@@ -28,8 +28,26 @@ Route::post('token' , [TokenController::class , 'request']);
 Route::post('login' , [AuthController::class , 'login'])->name('login');
 
 /*
-  Url only authenticated
+  Customer Public route
 */ 
+
+Route::post('customer' , [CustomerController::class , 'store']);
+Route::post('customer/credential' , [CustomerController::class , 'credential']);
+Route::get('customer/token/{user}' , [TokenController::class , 'customer']);
+
+/*
+  Validation Route
+*/ 
+
+Route::prefix('check')->group(function (){
+
+  Route::get('token/{user}' , [TokenController::class , 'checktoken']);
+
+});
+
+/*
+  Url only authenticated
+*/   
 
 Route::group([
   'middleware' => 'auth:sanctum'
@@ -52,6 +70,7 @@ Route::group([
   ] , function () {
 
     Route::get('{customer}/restore' , [CustomerController::class , 'restore']);
+    Route::get('{customer}/contact' , [CustomerController::class , 'contact']);
 
   });
 
@@ -104,7 +123,7 @@ Route::group([
 
   Route::
     resource('customer' , CustomerController::class)
-      ->middleware('admin')->only(['index' , 'update' , 'destroy' , 'store']);
+      ->middleware('admin')->only(['index' , 'update' , 'destroy' , 'show']);
   
   Route::
     resource('vendor' , VendorController::class)
