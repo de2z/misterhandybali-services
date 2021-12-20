@@ -8,6 +8,7 @@ use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class ContactController extends Controller
 {
@@ -41,10 +42,12 @@ class ContactController extends Controller
 
       $request->validate([
         'type' => 'required',
-        'contact' => 'required',
+        'contact' => 'required|unique:contacts,contact'.($request->type === 'phone') ? "|phone:ID" : "",
       ]);
 
-      $created = $model::find($type_id)->contacts()->save( new Contact([ 'type' => $request->type, 'contact' => $request->contact ]) );
+      $contact = ( $request->type === 'phone' ) ?  PhoneNumber::make($request->phone , 'ID')->formatInternational() : $request->contact;
+
+      $created = $model::find($type_id)->contacts()->save( new Contact([ 'type' => $request->type, 'contact' => $contact ]) );
 
       return $created ? $this->successResponse() : $this->errorResponse();
 

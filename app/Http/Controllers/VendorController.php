@@ -11,6 +11,7 @@ use App\Models\Vendor;
 use App\Models\VendorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class VendorController extends Controller
 {
@@ -38,7 +39,7 @@ class VendorController extends Controller
             'name' => 'required',
             'address' => 'required',
             'status_id' => 'required|exists:status,id,belongs_to,vendors',
-            'phone' => 'required|unique:contacts,contact',
+            'phone'   => 'required|phone:ID|unique:contacts,contact',
             'services' => 'required',
         ]);
 
@@ -47,7 +48,7 @@ class VendorController extends Controller
             $vendor = Vendor::create($request->only(['name' , 'address' , 'status_id']));
     
             $vendor->contacts()->save(
-              new Contact([ 'type' => 'phone', 'contact' => $request->phone ])
+              new Contact([ 'type' => 'phone', 'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational() ])
             );
             
             $services = [];
