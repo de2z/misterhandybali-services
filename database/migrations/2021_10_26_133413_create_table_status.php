@@ -16,6 +16,7 @@ class CreateTableStatus extends Migration
         Schema::create('status', function (Blueprint $table) {
             $table->id();
             $table->string('status');
+            $table->string('belongs_to');
         });
     }
 

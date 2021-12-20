@@ -15,10 +15,10 @@ class CreateTableJobStatus extends Migration
     {
         Schema::create('job_status', function (Blueprint $table) {
             $table->string('job_code');
-            $table->string('status');
+            $table->foreignId('status_id');
             $table->text('description');
 
-            $table->primary(['job_code' , 'status']);
+            $table->primary(['job_code' , 'status_id']);
 
             $table->foreign('job_code')->on('jobs')->references('job_code');
 

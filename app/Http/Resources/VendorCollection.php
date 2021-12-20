@@ -21,30 +21,15 @@ class VendorCollection extends ResourceCollection
             return [
               'id'        => $val->id,
               'nama'      => $val->name,
-              'createdAt' => $val->created_at,
-              'updatedAt' => $val->updated_at,
-              'aktif'     => $val->is_active,
-              'jasa'      => collect($val->services)->map(function($val) {
-                return $val->service->name;
-              }),
-              'kontak'    => collect($val->contacts)->groupBy('type')->map( function ($val){
-                return $val[0]->contact;
-              }),
-    
+              'status'    => $val->status->status,
+              'alamat'    => $val->address,
             ];
           })
         ];
 
         if( $this->checkpagination() ){
 
-          $collection['pagination'] = [
-            'nextUrl'   => $this->nextPageUrl(),
-            'prevUrl'   => $this->previousPageUrl(),
-            'current'   => $this->currentPage(),
-            'total'     => $this->total(),
-            'lastPage'  => $this->lastPage(),
-            'hasPage'   => $this->hasPages(),
-          ];
+          $collection['pagination'] = $this->pagination($this);
 
         }
 

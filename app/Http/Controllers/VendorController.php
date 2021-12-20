@@ -37,18 +37,18 @@ class VendorController extends Controller
         $request->validate([
             'name' => 'required',
             'address' => 'required',
-            'phone' => 'required',
+            'status_id' => 'required|exists:status,id,belongs_to,vendors',
+            'phone' => 'required|unique:contacts,contact',
             'services' => 'required',
         ]);
 
         $results = DB::transaction(function () use ($request) {
 
-            $vendor = Vendor::create($request->only('name'));
+            $vendor = Vendor::create($request->only(['name' , 'address' , 'status_id']));
     
-            $vendor->contacts()->saveMany([
-                new Contact([ 'type' => 'phone', 'contact' => $request->phone ]),
-                new Contact([ 'type' => 'address', 'contact' => $request->address ])
-            ]);
+            $vendor->contacts()->save(
+              new Contact([ 'type' => 'phone', 'contact' => $request->phone ])
+            );
             
             $services = [];
 
@@ -78,5 +78,78 @@ class VendorController extends Controller
 
     }
     
+    public function destroy(Vendor $vendor) {
+
+      $deleted = $vendor->delete();
+
+      return $deleted ? 
+        $this->successResponse('Successfully Delete Data !' , 202) 
+          : $this->errorResponse('Failed Delete Data' , 500);
+
+    }
     
+    public function restore($id) {
+      
+      $vendor = Vendor::
+        onlyTrashed()
+        ->findOrFail($id);
+      
+      $vendor->user()->restore();
+
+      $restored = $vendor->restore();
+      
+      return !$restored ? $this->errorResponse('Failed Restore Data !' , 500) : 
+        $this->successResponse('Restore ' . $vendor->name . ' Successfully' , 202 );
+
+    }
+
+    public function contacts(Vendor $vendor) {
+      
+      $collection = collect($vendor->contacts)->map(function ($contact) {
+        return [ $contact->type => $contact->contact ];
+      })->all();
+
+      return $this->dataResponse($collection);
+    }
+
+    public function services(Vendor $vendor) {
+      
+      $collection = collect($vendor->services)->map(function ($service) {
+        return [
+          'vendor_jasa_id' => $service->id,
+          'jasa' => $service->service->name,
+        ];
+      })->all();
+
+      return $this->dataResponse($collection);
+    }
+    
+    public function updateservice(Vendor $vendor, VendorService $vendor_service, Request $request) {
+      
+      $request->validate([
+        'job_service_id' => 'required',
+      ]);
+
+      $service = $vendor->services()->where('id' , $vendor_service->id)->first();
+
+      if( !$service ) {
+        return $this->errorResponse(null , 404);
+      }
+      return $this->modelUpdateHasChanged($service , $request);
+
+    }
+
+    public function deleteservice(Vendor $vendor, VendorService $vendor_service) {
+
+      $service = $vendor->services()->where('id' , $vendor_service->id)->first();
+
+      if( !$service ) {
+        return $this->errorResponse(null , 404);
+      }
+      
+      $deleted = $service->delete();
+
+      return $deleted ? $this->successResponse() : $this->errorResponse('Failed Delete Data !' , 500);
+
+    }
 }

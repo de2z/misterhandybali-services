@@ -5,14 +5,14 @@ namespace App\Models;
 use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vendor extends Model
 {
-    use HasFactory, 
+    use HasFactory, SoftDeletes,
         customModelHelper;
 
-    protected $fillable = ['name' , 'is_active'];
+    protected $fillable = ['name' , 'status_id' , 'address'];
     
     // Relation Model
 
@@ -22,6 +22,10 @@ class Vendor extends Model
 
     public function services() {
       return $this->hasMany( VendorService::class );
+    }
+
+    public function status() {
+      return $this->belongsTo(Status::class);
     }
 
     // Spatie Helper Searchable model
