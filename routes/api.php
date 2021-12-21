@@ -6,9 +6,12 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\StatusController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,95 +56,113 @@ Route::group([
   'middleware' => 'auth:sanctum'
 ] , function (){
 
-  // Route for global response like count data , search, only access for admin
   
-  Route::prefix('resource')->middleware('admin')->group( function (){
-
-    Route::get('count' , [GlobalController::class , 'count']);
-    Route::get('search' , [GlobalController::class , 'search']);
-
-  });
+  /**
+  *
+  * This route not spesific for user
+  *
+  * */
 
   Route::get('me' , [AccountController::class , 'me']);
-
-  Route::group([
-    'middleware' => 'admin',
-    'prefix'  => 'customer'
-  ] , function () {
-
-    Route::get('{customer}/restore' , [CustomerController::class , 'restore']);
-    Route::get('{customer}/contact' , [CustomerController::class , 'contact']);
-
-  });
-
-  Route::group([
-    'middleware' => 'admin',
-    'prefix'  => 'vendor'
-  ] , function () {
-    Route::get('{vendor}/contact' , [VendorController::class , 'contacts']);
-    Route::get('{vendor}/service' , [VendorController::class, 'services']);
-    Route::put('{vendor}/service/{vendor_service}' , [VendorController::class , 'updateservice']);
-    Route::delete('{vendor}/service/{vendor_service}', [VendorController::class , 'deleteservice']);
-    Route::get('{vendor}/restore' , [VendorController::class , 'restore']);
-  });
-
-  Route::prefix('job')
-    ->group(function () {
-
-    Route::middleware('admin')->group(function() {
-      Route::get('/' , [JobController::class , 'index']);
-      Route::delete('{job}' , [JobController::class , 'destroy']);
-      Route::get('{job}/restore' , [JobController::class , 'restore']);
-    });
-
-    Route::middleware('customer')->group(function () {
-      Route::get('{job}/status' , [JobController::class , 'statusjob']);
-      Route::post('/' , [JobController::class , 'store']);
-    });
-
-  });
-
-  Route::prefix('schedule')
-    ->group(function() {
-      
-      Route::middleware('admin')
-        ->group(function() {
-          Route::post('{schedule}/staff' , [ScheduleController::class , 'storestaff']);
-          Route::delete('{schedule}/staff' , [ScheduleController::class , 'deletestaff']);
-        });
-
-  });
-
-  Route::prefix('contact')->middleware('admin')->group(function () {
+  Route::delete('token/revoke' , [TokenController::class , 'revoke']);
+  Route::delete('logout' , [AuthController::class , 'logout']);
+  Route::get('/' , [JobController::class , 'index']);
   
+  Route::prefix('contact')->group(function () {
     Route::get('{contact}/check' , [ContactController::class , 'check']);
     Route::post('{type}/{type_id}' , [ContactController::class, 'store'])->where(['type' => 'vendor|customer']);
     Route::put('{contact}/update' , [ContactController::class , 'update']);
     Route::put('{contact}/verified' , [ContactController::class , 'verified']);
-  
   });
 
-  Route::
-    resource('customer' , CustomerController::class)
-      ->middleware('admin')->only(['index' , 'update' , 'destroy' , 'show']);
-  
-  Route::
-    resource('vendor' , VendorController::class)
+  /**
+  *
+  * This route spesific for admin
+  *
+  * */
+
+  Route::middleware('admin')->group(function () {
+
+    Route::prefix('resource')->group(function () {
+      Route::get('count' , [GlobalController::class , 'count']);
+      Route::get('search' , [GlobalController::class , 'search']);
+    });
+
+    Route::prefix('customer')->group(function () {
+      Route::get('{customer}/restore' , [CustomerController::class , 'restore']);
+      Route::get('{customer}/contact' , [CustomerController::class , 'contact']);
+    });
+
+    Route::prefix('vendor')->group(function () {
+      Route::get('{vendor}/contact' , [VendorController::class , 'contacts']);
+      Route::get('{vendor}/service' , [VendorController::class, 'services']);
+      Route::put('{vendor}/service/{vendor_service}' , [VendorController::class , 'updateservice']);
+      Route::delete('{vendor}/service/{vendor_service}', [VendorController::class , 'deleteservice']);
+      Route::get('{vendor}/restore' , [VendorController::class , 'restore']);
+    });
+
+    Route::prefix('job')->group(function () {
+      Route::get('status' , [JobController::class , 'status']);
+      Route::put('{job}/status' , [JobController::class , 'updatestatus']);
+      Route::get('{job}/restore' , [JobController::class , 'restore']);
+    });
+
+    Route::prefix('schedule')->group(function () {
+      Route::post('{schedule}/staff' , [ScheduleController::class , 'storestaff']);
+      Route::delete('{schedule}/staff' , [ScheduleController::class , 'deletestaff']);
+    });
+        
+  });
+
+ /**
+  *
+  * This route spesific for customer
+  *
+  * */
+
+  Route::middleware('customer')->group(function () {
+
+    Route::prefix('job')->group(function () {
+      Route::get('{job}/vendor' , [JobController::class , 'vendor']);
+      Route::get('{job}/payment' , [JobController::class , 'payment']);
+      Route::get('{job}/schedule' , [JobController::class , 'schedule']);
+    });
+
+    Route::prefix('transaction')->group(function () {
+      Route::post('{payment}/upload', [TransactionController::class , 'upload']);
+    });
+    
+  });
+
+  /**
+   * 
+   * Route Resources
+   * 
+   * */ 
+
+  Route::resource('customer' , CustomerController::class)
+      ->only(['index' , 'update' , 'destroy' , 'show'])
       ->middleware('admin');
   
-  Route::
-    resource('job' , JobController::class)
-      ->only(['update' , 'destroy']);
-
-  Route::
-    resource('schedule' , ScheduleController::class)
-      ->middleware('admin')->only(['index' , 'update' , 'store' , 'destroy']);
+  Route::resource('vendor' , VendorController::class);
+  
+  Route::resource('schedule' , ScheduleController::class)
+      ->only(['index' , 'update' , 'store' , 'destroy'])
+      ->middleware('admin');
     
-  Route::
-    resource('service' , ServiceController::class)
-      ->middleware('admin')->only(['index' , 'update' , 'store' , 'destroy']);
-      
-  Route::delete('token/revoke' , [TokenController::class , 'revoke']);
-  Route::delete('logout' , [AuthController::class , 'logout']);
+  Route::resource('service' , ServiceController::class)
+      ->only(['index' , 'update' , 'store' , 'destroy'])
+      ->middleware('admin');
 
+  Route::resource('status' , StatusController::class)
+      ->middleware('admin');
+
+  Route::resource('payment' , PaymentController::class)
+      ->only(['index'])
+      ->middleware('admin');
+
+  Route::resource('job' , JobController::class)
+      ->only(['update' , 'destroy' , 'store'])
+      ->middleware('customer');
+      
 });
