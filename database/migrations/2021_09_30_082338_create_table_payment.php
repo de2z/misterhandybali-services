@@ -16,8 +16,8 @@ class CreateTablePayment extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->string('payment_code')->primary();
             $table->string('job_code');
-            $table->enum('status' , ['done' , 'cancel' , 'waiting']);
-            $table->string('methode');
+            $table->foreignId('status_id')->constrained();
+            $table->string('method');
             $table->string('number_payment');
             $table->unsignedBigInteger('total_payment');
             $table->dateTime('expired_at');

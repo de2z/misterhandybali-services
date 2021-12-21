@@ -15,8 +15,8 @@ class CreateVendorServicesTable extends Migration
     {
         Schema::create('vendor_services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vendor_id');
-            $table->foreignId('job_service_id');
+            $table->foreignId('vendor_id')->constrained();
+            $table->foreignId('job_service_id')->constrained();
         });
     }
 
