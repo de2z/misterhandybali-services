@@ -38,7 +38,7 @@ class VendorController extends Controller
         $request->validate([
             'name' => 'required',
             'address' => 'required',
-            'status_id' => 'required|exists:status,id,belongs_to,vendors',
+            'status_id' => 'required|exists:statuses,id,belongs_to,vendor',
             'phone'   => 'required|phone:ID|unique:contacts,contact',
             'services' => 'required',
         ]);
