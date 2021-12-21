@@ -9,6 +9,6 @@ class Status extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['status' , 'belongs_to' , 'step'];
-
+    protected $fillable = ['status' , 'belongs_to' , 'step', 'description'];
+    public $timestamps = false;
 }
