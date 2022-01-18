@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTableJob extends Migration
+class CreateJobsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -14,18 +14,17 @@ class CreateTableJob extends Migration
     public function up()
     {
         Schema::create('jobs', function (Blueprint $table) {
-            $table->string('job_code')->primary();
-            $table->unsignedBigInteger('client');
-            $table->unsignedBigInteger('job');
-            $table->string('job_location');
+            $table->string('id')->primary();
+            $table->string('customer_id');
+            $table->foreignId('service_id')->constrained();
+            $table->json('location');
             $table->text('description');
             $table->text('analysis')->nullable();
             $table->text('denied_description')->nullable();
             $table->softDeletes();
             $table->timestamps();
-            
-            $table->foreign('job')->on('job_services')->references('id');
-            $table->foreign('client')->on('customers')->references('id');
+
+            $table->foreign('customer_id')->on('customers')->references('id');
         });
     }
 

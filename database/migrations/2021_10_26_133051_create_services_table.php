@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTableJobService extends Migration
+class CreateServicesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,9 @@ class CreateTableJobService extends Migration
      */
     public function up()
     {
-        Schema::create('job_services', function (Blueprint $table) {
+        Schema::create('services', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('service');
             $table->tinyInteger('parent_id')->unsigned()->nullable();
             $table->string('price_as_off')->nullable();
             $table->integer('price')->nullable();
@@ -31,6 +31,6 @@ class CreateTableJobService extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('job_services');
+        Schema::dropIfExists('services');
     }
 }

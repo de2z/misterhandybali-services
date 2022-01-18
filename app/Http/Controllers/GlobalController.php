@@ -8,7 +8,7 @@ use App\Models\Customer;
 use App\Models\Job;
 use App\Models\JobService;
 use App\Models\Schedule;
-use App\Models\Staff;
+use App\Models\Vendor;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Spatie\Searchable\Search;
@@ -21,7 +21,7 @@ class GlobalController extends Controller
     function count () {
       
       $jobs         = Job::count();
-      $staff        = Staff::count();
+      $vendor        = Vendor::count();
       $schedule     = Schedule::count();
       $customer     = Customer::count();
       $transaction  = Transaction::count();
@@ -29,7 +29,7 @@ class GlobalController extends Controller
 
       return $this->dataResponse([
         'job'         => $jobs,
-        'staff'       => $staff,
+        'vendor'      => $vendor,
         'schedule'    => $schedule,
         'customer'    => $customer,
         'transaction' => $transaction,
@@ -46,7 +46,7 @@ class GlobalController extends Controller
         
         $result = (new Search())
           ->registerModel(Customer::class , 'name')
-          ->registerModel(Staff::class , 'name')
+          ->registerModel(Vendor::class , 'name')
           ->search($request->search);
         
         $options = [

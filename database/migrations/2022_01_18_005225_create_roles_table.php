@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVendorServicesTable extends Migration
+class CreateRolesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +13,11 @@ class CreateVendorServicesTable extends Migration
      */
     public function up()
     {
-        Schema::create('vendor_services', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('vendor_id')->constrained();
-            $table->foreignId('job_service_id')->constrained();
+            $table->foreignId('user_id')->constrained();
+            $table->string('role');
+            $table->morphs('roleable');
         });
     }
 
@@ -27,6 +28,6 @@ class CreateVendorServicesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('vendor_services');
+        Schema::dropIfExists('roles');
     }
 }

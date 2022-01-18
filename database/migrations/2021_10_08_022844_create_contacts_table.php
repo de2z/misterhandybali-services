@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTableContacts extends Migration
+class CreateContactsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -18,8 +18,7 @@ class CreateTableContacts extends Migration
             $table->string('type');
             $table->string('contact')->unique();
             $table->boolean('verified')->default(0);
-            $table->unsignedBigInteger('contactable_id');
-            $table->string('contactable_type');
+            $table->morphs('contactable');
             $table->timestamps();
 
         });
