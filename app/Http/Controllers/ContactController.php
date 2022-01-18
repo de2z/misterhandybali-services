@@ -15,12 +15,14 @@ class ContactController extends Controller
   use ControllerHelper, useResponse;
 
     public function check( $contact ) {
-
+      
+      $contact = ($this->validphonenumber($contact)) ? PhoneNumber::make( $contact , 'ID')->formatInternational() : $contact;
+      
       $isExists = Contact::
         where('contact' , $contact)
         ->exists();
       
-      return response(null, $isExists ? 200 : 204);
+      return response($isExists ? 'Contact Already Used !': 'You Can Use This Contact', $isExists ? 200 : 204);
 
     }
 

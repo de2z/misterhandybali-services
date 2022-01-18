@@ -59,7 +59,7 @@ class TokenController extends Controller
 
     public function checktoken(User $user) {
 
-      return $user->tokens()->exists() ? response('Token Already Exists' , 409) : response(null , 202);
+      return $user->tokens()->exists() ? response()->json('Token Already Exists' , 409) : response()->json(null , 202);
 
     }
 

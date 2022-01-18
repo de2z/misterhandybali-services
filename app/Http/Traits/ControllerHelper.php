@@ -124,5 +124,9 @@ trait ControllerHelper {
 
   }
 
+  public function validphonenumber ( $phone ) {
+    return preg_match("/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/" , $phone);
+  }
+
 
 }

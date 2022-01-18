@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Config\ValidationMessage;
 use App\Http\Traits\useResponse;
 use App\Models\Customer;
 use App\Models\Job;
@@ -89,6 +90,8 @@ class GlobalController extends Controller
 
     }
 
-    
+    public function loadvalidationmessage () {
+      return response()->json( ValidationMessage::load() );
+    }
 
 }

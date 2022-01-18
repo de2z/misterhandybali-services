@@ -26,6 +26,10 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('test' , function () {
+  return response()->json('Hi There !');
+});
+
 Route::post('token' , [TokenController::class , 'request']);
 
 Route::post('login' , [AuthController::class , 'login'])->name('login');
@@ -34,19 +38,16 @@ Route::post('login' , [AuthController::class , 'login'])->name('login');
   Customer Public route
 */ 
 
-Route::post('customer' , [CustomerController::class , 'store']);
+Route::post('customer/registration' , [CustomerController::class , 'store']);
 Route::post('customer/credential' , [CustomerController::class , 'credential']);
 Route::get('customer/token/{user}' , [TokenController::class , 'customer']);
 
 /*
   Validation Route
 */ 
-
-Route::prefix('check')->group(function (){
-
-  Route::get('token/{user}' , [TokenController::class , 'checktoken']);
-
-});
+Route::get('check/token/{user}' , [TokenController::class , 'checktoken']);
+Route::get('validation/message' , [GlobalController::class , 'loadvalidationmessage']);
+Route::get('contact/{contact}/check' , [ContactController::class , 'check']);
 
 /*
   Url only authenticated
@@ -69,7 +70,6 @@ Route::group([
   Route::get('/' , [JobController::class , 'index']);
   
   Route::prefix('contact')->group(function () {
-    Route::get('{contact}/check' , [ContactController::class , 'check']);
     Route::post('{type}/{type_id}' , [ContactController::class, 'store'])->where(['type' => 'vendor|customer']);
     Route::put('{contact}/update' , [ContactController::class , 'update']);
     Route::put('{contact}/verified' , [ContactController::class , 'verified']);

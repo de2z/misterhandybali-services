@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CustomerStoreRequest;
 use App\Http\Resources\CustomerCollection;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
@@ -37,17 +38,9 @@ class CustomerController extends Controller
 
     }
 
-    public function store( Request $request ) {
+    public function store( CustomerStoreRequest $request ) {
       
-      $request->validate([
-        'name' => 'required',
-        'address' => 'nullable',
-        'phone'   => 'required|phone:ID|unique:contacts,contact',
-        'password' => 'required',
-      ] , [
-        'phone.phone' => 'Not valid number from indonesia !',
-        'phone.unique' => 'Phone already used !'
-      ]);
+      $request->validated();
 
       $result = DB::transaction( function() use ($request) {
         
@@ -127,7 +120,6 @@ class CustomerController extends Controller
       $request->validate([
         'login' => 'required',
         'password' => 'required',
-        'device' => 'required',
       ]);
 
       $login = User::
@@ -135,7 +127,7 @@ class CustomerController extends Controller
         ->where('type', 'customer')
         ->first();
 
-      if( $login == null ) {
+      if( $login == null && $this->validphonenumber($request->login) ) {
         $login = Contact::where('contactable_type' , Customer::class)
           ->where('contact' , PhoneNumber::make($request->login , 'ID')->formatInternational())
           ->first();
@@ -144,9 +136,9 @@ class CustomerController extends Controller
 
       }
 
-      if( $login === null ) return response('User not found !' , 404);
+      if( $login === null ) return response()->json('User not found !' , 404);
 
-      if( !Hash::check( $request->password, $login->password ) ) return response('Password not match !' , 422);
+      if( !Hash::check( $request->password, $login->password ) ) return response()->json('Password not match !' , 422);
 
       return response( $login );
 
