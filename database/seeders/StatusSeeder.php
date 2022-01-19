@@ -35,7 +35,7 @@ class StatusSeeder extends Seeder
             ],
             [
                 'status' => 'deactive',
-                'description' => 'Vendor is not active',
+                'description' => 'Vendor is not active or deleted',
                 'belongs_to' => 'vendors',
                 'step' => 2,
             ],

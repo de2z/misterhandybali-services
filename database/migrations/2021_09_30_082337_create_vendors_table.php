@@ -14,7 +14,9 @@ class CreateVendorsTable extends Migration
     public function up()
     {
         Schema::create('vendors', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
+            $table->uuid('uuid')->unique();
+            $table->foreignId('user_id')->constrained();
             $table->string('name');
             $table->text('address')->nullable();
             $table->softDeletes();

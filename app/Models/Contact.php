@@ -12,11 +12,10 @@ class Contact extends Model
     protected $fillable = ['type',	'contact',	'verified',	'contactable_id',	'contactable_type'];
 
     protected $hidden = [
-      'auth' , 
       'verified' , 
       'contactable_type' , 
       'contactable_id' , 
-      'created_at' , 
+      'created_at', 
       'updated_at'
     ];
 

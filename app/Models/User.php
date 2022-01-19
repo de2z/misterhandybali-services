@@ -23,7 +23,7 @@ class User extends Authenticatable
         'type',
         'username',
         'password',
-        'customer_id',
+        'role',
     ];
 
     /**
@@ -33,8 +33,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
-        'remember_token',
-        'customer_id',
+        'role',
         'deleted_at',
     ];
 
@@ -54,9 +53,11 @@ class User extends Authenticatable
     // Relation Model
 
     public function customer() {
+        return $this->hasOne(Customer::class);
+    }
 
-        return $this->hasOne(Customer::class , 'id' , 'customer_id');
-
+    public function vendor() {
+        return $this->hasOne(Vendor::class);
     }
 
 }

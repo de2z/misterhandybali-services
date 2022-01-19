@@ -3,9 +3,8 @@
 namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
 
-class AccountResource extends JsonResource
+class AccountCustomerResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -16,11 +15,11 @@ class AccountResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'name'      => $this->customer->name,
-            'address'   => $this->customer->address,
-            'contacts'  => collect($this->customer->contacts)->groupBy('type')->map( function ($val){
+            'name' => $this->customer->name,
+            'address' => $this->customer->address,
+            'contacts' => collect($this->customer->contacts)->groupBy('type')->map( function ($val){
                 return $val[0]->contact;
-            }),
+            })
         ];
     }
 }

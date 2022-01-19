@@ -39,8 +39,7 @@ Route::post('login' , [AuthController::class , 'login'])->name('login');
 */ 
 
 Route::post('customer/registration' , [CustomerController::class , 'store']);
-Route::post('customer/credential' , [CustomerController::class , 'credential']);
-Route::get('customer/token/{user}' , [TokenController::class , 'customer']);
+Route::post('customer/token' , [CustomerController::class , 'token']);
 
 /*
   Validation Route

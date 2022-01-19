@@ -28,6 +28,10 @@ class Vendor extends Model
       return $this->belongsTo(Status::class);
     }
 
+    public function user() {
+      return $this->belongsTo(User::class);
+    }
+
     // Spatie Helper Searchable model
      
     public function getSearchResult(): SearchResult {

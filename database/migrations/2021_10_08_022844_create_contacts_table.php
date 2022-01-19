@@ -18,6 +18,7 @@ class CreateContactsTable extends Migration
             $table->string('type');
             $table->string('contact')->unique();
             $table->boolean('verified')->default(0);
+            $table->timestamp('verified_at')->nullable();
             $table->morphs('contactable');
             $table->timestamps();
 

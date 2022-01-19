@@ -15,10 +15,9 @@ class CreateScheduleVendorsTable extends Migration
     {
         Schema::create('schedule_vendors', function (Blueprint $table) {
             $table->string('schedule_id');
-            $table->string('vendor_id');
+            $table->foreignId('vendor_id')->constrained();
 
             $table->foreign('schedule_id')->references('id')->on('schedules');
-            $table->foreign('vendor_id')->references('id')->on('vendors');
         });
     }
 

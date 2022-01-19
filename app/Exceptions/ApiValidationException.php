@@ -2,11 +2,13 @@
 
 namespace App\Exceptions;
 
+use App\Http\Traits\useResponse;
 use Exception;
 use Illuminate\Contracts\Validation\Validator;
 
 class ApiValidationException extends Exception
 {
+  use useResponse;
   
     protected $validator;
 
@@ -18,10 +20,11 @@ class ApiValidationException extends Exception
     }
 
     public function render() {
-      return response()->json([
-        "error" => "validations error !",
-        "message" => $this->validator->errors()->first(),
-      ] , $this->code);
+      return $this->errorResponse( 
+        $this->validator->errors()->first(), 
+        $this->code,
+        'FORM_REQUEST_INVALID' 
+      );
     }
 
 }

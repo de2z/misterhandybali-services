@@ -18,6 +18,9 @@ class DatabaseSeeder extends Seeder
             StatusSeeder::class,
             PaymentMethodSeeder::class,
             ServiceSeeder::class,
+            CustomerSeeder::class,
+            VendorSeeder::class,
+            ContactSeeder::class,
         ]);
     }
 }

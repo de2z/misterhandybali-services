@@ -5,16 +5,16 @@ namespace App\Http\Traits;
 
 trait useResponse{
 
-  public function errorResponse($message = null , $status = 400) {
-    return \response( [ "response" => $message , 'status' => 'error'] , $status );
+  public function errorResponse($message = null , $code = null , $status = null) {
+    return \response()->json( [ "response" => $message , 'status' => $status ?: "error"] , $code ?: 400 );
   }
 
-  public function successResponse($message = null , $status = 200) {
-    return \response( [ "response" => $message , 'status' => 'success'] , $status );
+  public function successResponse($message = null , $code = null , $status = null) {
+    return \response()->json( [ "response" => $message , 'status' => $status ?: "success" ] , $code ?: 200 );
   }
 
-  public function dataResponse( $data , $status = 200 ) {
-    return \response( $data , $status );
+  public function dataResponse( $data , $code = 200 ) {
+    return \response()->json( $data , $code );
   }
 
 }

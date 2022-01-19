@@ -15,7 +15,7 @@ class CreateJobsTable extends Migration
     {
         Schema::create('jobs', function (Blueprint $table) {
             $table->string('id')->primary();
-            $table->string('customer_id');
+            $table->foreignId('customer_id')->constrained();
             $table->foreignId('service_id')->constrained();
             $table->json('location');
             $table->text('description');
@@ -23,8 +23,6 @@ class CreateJobsTable extends Migration
             $table->text('denied_description')->nullable();
             $table->softDeletes();
             $table->timestamps();
-
-            $table->foreign('customer_id')->on('customers')->references('id');
         });
     }
 
