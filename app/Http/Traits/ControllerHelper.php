@@ -2,13 +2,18 @@
 
 namespace App\Http\Traits;
 
+use App\Http\Config\ValidationMessage;
+use App\Models\Contact;
+use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Contracts\Validation\Validator as Val;
 use Illuminate\Database\Eloquent\Model;
+use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Hash;
 
 trait ControllerHelper {
 
@@ -83,50 +88,70 @@ trait ControllerHelper {
 
   }
 
-  public function wrapperTransaction(
-    Request $request, 
-    $validationsRequest,
-    $query = [ 'success' , 'error' , 'query' ]
-  ){
-
-    if( $validationsRequest !== null ){
-      $validation = Validator::make( 
-        $request->all(), 
-        ...$validationsRequest
-      );
-  
-      if( $validation->fails() ) {
-        return \response([
-          'message' => 'Validation errors !',
-          'errors' => $validation->getMessageBag(),
-        ] , 400);
-      }
-    }
-    
-
-    DB::beginTransaction();
-
-    try {
-
-      $query['query']();
-
-      DB::commit();
-
-      return $query['success']( $request );
-
-    }catch ( Exception $e ) {
-
-      DB::rollBack();
-
-      return $query['error']($e) ?? \response($e->getMessage());
-
-    }
-
-  }
-
   public function validphonenumber ( $phone ) {
     return preg_match("/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/" , $phone);
   }
 
+  public function requestToken( $role, Request $request, Model $roleRelated ) {
+    
+    $typeLogin = 'username';
+    $login = null;
+    
+    if( $this->validphonenumber($request->login) ){
+      $typeLogin = 'phone';
+    }else if( filter_var($request->login , FILTER_VALIDATE_EMAIL) ) {
+      $typeLogin = 'email';
+    }
 
+    switch( $typeLogin ) {
+
+      case 'username':
+        
+        $login = User::
+          where('username' , $request->login)
+          ->where('role', $role)
+          ->first();
+
+        break;
+      
+      case 'phone':
+        
+        $login = Contact::where('contactable_type' , get_class($roleRelated))
+          ->where('contact' , PhoneNumber::make($request->login , 'ID')->formatInternational())
+          ->first();
+
+        $login = $roleRelated::find($login->contactable_id)->user;
+        
+        break;
+      
+      case 'email':
+
+        $login = Contact::where('contactable_type' , get_class($roleRelated))
+          ->where('contact' , $request->login)
+          ->first();
+
+        $login = $roleRelated::find($login->contactable_id)->user;
+
+        break;
+
+    }
+    
+    if( $login === null ) return $this->errorResponse(ValidationMessage::USERNAME_NOT_FOUND , 404 , 'FORM_REQUEST_INVALID');
+
+    if( !Hash::check( $request->password, $login->password ) ) return $this->errorResponse(ValidationMessage::PASSWORD_NOT_MATCH , 422 , 'FORM_REQUEST_INVALID');
+
+    if( $login->tokens()->exists() ) {
+      return $this->errorResponse(ValidationMessage::USER_HAS_TOKEN , 409 , 'CONFILICT_TOKEN');
+    }
+
+    $token = $login->createToken($request->device, ["{$role}_Res"])->plainTextToken;
+
+    return $this->dataResponse([
+      'token' => $token,
+      'type' => 'Bearer',
+      'user' => $login->customer
+    ]);
+
+  }
+  
 }

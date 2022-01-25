@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Config\ValidationMessage;
-use App\Http\Requests\CheckCredentialRequest;
 use App\Http\Requests\CustomerStoreRequest;
-use App\Http\Requests\MobileAppLoginRequest;
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Resources\CustomerCollection;
 use App\Http\Traits\ControllerHelper;
@@ -123,33 +120,9 @@ class CustomerController extends Controller
       
       $request->validated();
 
-      $login = User::
-        where('username' , $request->login)
-        ->where('role', 'customer')
-        ->first();
+      $customer = new Customer;
 
-      if( $login == null && $this->validphonenumber($request->login) ) {
-        $login = Contact::where('contactable_type' , Customer::class)
-          ->where('contact' , PhoneNumber::make($request->login , 'ID')->formatInternational())
-          ->first();
-
-        $login = Customer::find($login->contactable_id)->user;
-
-      }
-
-      if( $login === null ) return $this->errorResponse(ValidationMessage::USERNAME_NOT_FOUND , 404 , 'FORM_REQUEST_INVALID');
-
-      if( !Hash::check( $request->password, $login->password ) ) return $this->errorResponse(ValidationMessage::PASSWORD_NOT_MATCH , 422 , 'FORM_REQUEST_INVALID');
-
-      $token = $login->createToken($request->device, ['customer_Res'])->plainTextToken;
-      
-      return response([
-        'token' => $token,
-        'type' => 'Bearer',
-        'user' => $login->customer
-      ]);
-
-      return $this->dataResponse($login);
+      return $this->requestToken( 'customer' ,$request, $customer );
 
     }
 

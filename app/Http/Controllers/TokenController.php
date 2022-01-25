@@ -53,9 +53,19 @@ class TokenController extends Controller
 
     }
 
+    public function revokegivenuser(User $user){
+
+      $user->tokens()->delete();
+
+      return $this->successResponse('Token Deleted !' , 202);
+
+    }
+
     public function checktoken(User $user) {
 
-      return $user->tokens()->exists() ? response()->json('Token Already Exists' , 409) : response()->json(null , 202);
+      return $user->tokens()->exists() ? 
+        response()->json('Token Already Exists' , 409) : 
+          response()->json('User Doesn\'t Have Any Token !' , 202);
 
     }
 }

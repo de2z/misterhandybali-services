@@ -16,6 +16,7 @@ class ValidationMessage {
   public const PASSWORD_NOT_MATCH = 'PASSWORD_NOT_MATCH';
   public const USER_NOT_CUSTOMER = 'USER IS NOT CUSTOMER';
   public const USER_NOT_VENDOR = 'USER IS NOT VENDOR';
+  public const USER_HAS_TOKEN = 'USER IS ALREADY HAVE TOKEN';
 
   public static function load() {
 

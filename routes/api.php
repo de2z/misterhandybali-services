@@ -34,19 +34,36 @@ Route::post('token' , [TokenController::class , 'request']);
 
 Route::post('login' , [AuthController::class , 'login'])->name('login');
 
-/*
-  Customer Public route
-*/ 
+/** 
+ * Customer Public route 
+*/
 
 Route::post('customer/registration' , [CustomerController::class , 'store']);
 Route::post('customer/token' , [CustomerController::class , 'token']);
 
+/**
+ * Vendor Public Route
+ */
+
+Route::post('vendor/token' , [VendorController::class , 'token']);
+
 /*
   Validation Route
 */ 
-Route::get('check/token/{user}' , [TokenController::class , 'checktoken']);
+Route::get('check/token/{user}' , [TokenController::class , 'checktoken'])->name('checktoken');
 Route::get('validation/message' , [GlobalController::class , 'loadvalidationmessage']);
 Route::get('contact/{contact}/check' , [ContactController::class , 'check']);
+
+/**
+ * Revoke Token
+ */
+
+Route::prefix('revoke')->group(function() {
+
+  Route::delete('token' , [TokenController::class , 'revoke'])->middleware('auth:sanctum');
+  Route::delete('token/{user}', [TokenController::class , 'revokegivenuser']);
+
+});
 
 /*
   Url only authenticated
@@ -64,9 +81,9 @@ Route::group([
   * */
 
   Route::get('me' , [AccountController::class , 'me']);
-  Route::delete('token/revoke' , [TokenController::class , 'revoke']);
   Route::delete('logout' , [AuthController::class , 'logout']);
-  Route::get('/' , [JobController::class , 'index']);
+  Route::get('job' , [JobController::class , 'index']);
+  Route::get('job/{job}/verification' , [JobController::class, 'verification']);
   
   Route::prefix('contact')->group(function () {
     Route::post('{type}/{type_id}' , [ContactController::class, 'store'])->where(['type' => 'vendor|customer']);
@@ -80,7 +97,7 @@ Route::group([
   *
   * */
 
-  Route::middleware('admin')->group(function () {
+  Route::middleware('role:admin')->group(function () {
 
     Route::prefix('resource')->group(function () {
       Route::get('count' , [GlobalController::class , 'count']);
@@ -119,7 +136,7 @@ Route::group([
   *
   * */
 
-  Route::middleware('customer')->group(function () {
+  Route::middleware('role:customer')->group(function () {
 
     Route::prefix('job')->group(function () {
       Route::get('{job}/vendor' , [JobController::class , 'vendor']);

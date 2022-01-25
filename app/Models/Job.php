@@ -15,14 +15,13 @@ class Job extends Model
         GeneratorId,
         SoftDeletes;
 
-    protected $fillable = ['client' , 'job' , 'job_location' ,'description' , 'analysis' , 'status' , 'denied_description'];
-    protected $primaryKey = 'job_code';
+    protected $fillable = ['customer_id' , 'service_id' , 'location' ,'description' , 'analysis' , 'denied_description'];
     public $incrementing = false;
 
     // Relation
 
     public function customer() {
-      return $this->hasOne(Customer::class , 'id' , 'client');
+      return $this->hasOne(Customer::class , 'id' , 'customer_id');
     }
 
     public static function boot() {
@@ -33,7 +32,7 @@ class Job extends Model
           'table'   => 'jobs',
           'length'  => 14,
           'prefix'  => 'JOB-' . date('mdih'),
-          'field'   => 'job_code',
+          'field'   => 'id',
           'reset_on_prefix_change' => true,
         ]);
 

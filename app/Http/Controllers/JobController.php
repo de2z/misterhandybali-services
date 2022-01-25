@@ -15,18 +15,7 @@ class JobController extends Controller
   
   public function index (Request $request) {
 
-    $job = new Job();
-
-    $query = $job
-      ->searchable($request)
-        ->orderSync()
-          ->paginate();
-
-    $collection = (new JobCollection($query))
-      ->usingpagination()
-        ->toArray($request);
-    
-    return $this->dataResponse($collection);
+    return $this->dataResponse($this->getjobs($request));
 
   }
 
@@ -80,6 +69,44 @@ class JobController extends Controller
     
     return !$restored ? $this->errorResponse('Failed Restore Data !' , 500) : 
       $this->successResponse('Restore Successfully' , 202 );
+
+  }
+
+  public function verification(Job $job) {
+
+    
+
+  }
+
+  private function getjobs( Request $request ) {
+
+    $job = new Job();
+
+    switch($request->user()->role) {
+
+      case 'admin':
+
+          $data = (new JobCollection( $job->latest()->paginate() ))
+            ->usingpagination()->toArray($request);
+
+        break;
+      
+      case 'vendor':
+          
+          $data = ['vendor'];
+        
+        break;
+
+      case 'customer':
+          
+          $data = ( new JobCollection( $job->where('customer_id') ) )
+            ->usingpagination()->toArray($request);
+
+        break;
+
+    }
+
+    return $data;
 
   }
 
