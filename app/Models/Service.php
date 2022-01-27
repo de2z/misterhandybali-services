@@ -6,7 +6,7 @@ use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class JobService extends Model
+class Service extends Model
 {
     use HasFactory,
         customModelHelper;

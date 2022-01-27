@@ -6,7 +6,7 @@ use App\Http\Config\ValidationMessage;
 use App\Http\Traits\useResponse;
 use App\Models\Customer;
 use App\Models\Job;
-use App\Models\JobService;
+use App\Models\Service;
 use App\Models\Schedule;
 use App\Models\Vendor;
 use App\Models\Transaction;
@@ -21,11 +21,11 @@ class GlobalController extends Controller
     function count () {
       
       $jobs         = Job::count();
-      $vendor        = Vendor::count();
+      $vendor       = Vendor::count();
       $schedule     = Schedule::count();
       $customer     = Customer::count();
       $transaction  = Transaction::count();
-      $service      = JobService::where('parent_id' , '<>' , null)->count();
+      $service      = Service::where('parent_id' , '<>' , null)->count();
 
       return $this->dataResponse([
         'job'         => $jobs,
