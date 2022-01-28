@@ -158,27 +158,28 @@ Route::group([
 
   Route::resource('customer' , CustomerController::class)
       ->only(['index' , 'update' , 'destroy' , 'show'])
-      ->middleware('admin');
+      ->middleware('role:admin');
   
-  Route::resource('vendor' , VendorController::class);
+  Route::resource('vendor' , VendorController::class)
+      ->middleware('role:admin');
   
   Route::resource('schedule' , ScheduleController::class)
       ->only(['index' , 'update' , 'store' , 'destroy'])
-      ->middleware('admin');
+      ->middleware('role:admin');
     
   Route::resource('service' , ServiceController::class)
       ->only(['index' , 'update' , 'store' , 'destroy'])
-      ->middleware('admin');
+      ->middleware('role:admin');
 
   Route::resource('status' , StatusController::class)
-      ->middleware('admin');
+      ->middleware('role:admin');
 
   Route::resource('payment' , PaymentController::class)
       ->only(['index'])
-      ->middleware('admin');
+      ->middleware('role:admin');
 
   Route::resource('job' , JobController::class)
       ->only(['update' , 'destroy' , 'store'])
-      ->middleware('customer');
+      ->middleware('role:customer');
       
 });

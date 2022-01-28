@@ -31,6 +31,11 @@ class Vendor extends Model
     public function user() {
       return $this->belongsTo(User::class);
     }
+    
+    public function getRouteKeyName()
+    {
+        return "uuid";
+    }
 
     // Spatie Helper Searchable model
      
