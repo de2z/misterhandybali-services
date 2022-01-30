@@ -19,10 +19,12 @@ class VendorCollection extends ResourceCollection
         $collection = [
           'data'  => $this->resource->map(function ($val) {
             return [
-              'id'        => $val->id,
+              'id'        => $val->uuid,
               'nama'      => $val->name,
-              'status'    => $val->status->status,
               'alamat'    => $val->address,
+              'kontak'   => collect($val->contacts)->groupBy('type')->map( function ($val){
+                return $val[0]->contact;
+              })
             ];
           })
         ];
