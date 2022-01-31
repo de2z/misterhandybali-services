@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MobileAppTokenRequest;
+use App\Http\Requests\VendorStoreRequest;
 use App\Http\Resources\VendorCollection;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
+use App\Models\Contact;
+use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use TaylorNetwork\UsernameGenerator\Facades\UsernameGenerator;
 
 class VendorController extends Controller
 {
@@ -29,6 +34,37 @@ class VendorController extends Controller
       $resource = ( new VendorResources($vendor) )->toArray($request);
 
       return $this->dataResponse($resource);
+
+    }
+
+    public function store(VendorStoreRequest $request) {
+
+      $request->validated();
+
+      $result = DB::transaction( function() use ($request) {
+        
+        $user = User::create([
+          'username' => UsernameGenerator::generate($request->vendor_name),
+          'password' => Hash::make($request->vendor_password),
+        ]);
+
+        $vendor = $user->vendor()->create([
+          'name' => $request->vendor_name,
+          'address' => $request->vendor_address,
+        ]);
+
+        $vendor->contacts()->save( 
+          new Contact([ 
+            'type' => 'phone', 
+            'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational(),
+          ])
+        );
+
+        return $vendor;
+
+      });
+      
+      return $result ? $this->successResponse() : $this->errorResponse(null , 500);
 
     }
 
