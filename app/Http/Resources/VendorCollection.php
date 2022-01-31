@@ -22,7 +22,7 @@ class VendorCollection extends ResourceCollection
               'id'        => $val->uuid,
               'nama'      => $val->name,
               'alamat'    => $val->address,
-              'kontak'   => collect($val->contacts)->groupBy('type')->map( function ($val){
+              'kontak'    => collect($val->contacts)->groupBy('type')->map( function ($val){
                 return $val[0]->contact;
               })
             ];

@@ -6,13 +6,14 @@ use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Ramsey\Uuid\Uuid;
 
 class Vendor extends Model
 {
     use HasFactory, SoftDeletes,
         customModelHelper;
 
-    protected $fillable = ['name' , 'status_id' , 'address'];
+    protected $fillable = ['name' , 'user_id' , 'address', 'uuid'];
     
     // Relation Model
 
@@ -30,6 +31,19 @@ class Vendor extends Model
 
     public function user() {
       return $this->belongsTo(User::class);
+    }
+    
+    public function getRouteKeyName()
+    {
+        return "uuid";
+    }
+
+    public static function boot() {
+      parent::boot();
+      static::creating(function ($model) {
+        $model->uuid = Uuid::uuid4()->toString();
+      });
+
     }
 
     // Spatie Helper Searchable model
