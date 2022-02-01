@@ -12,6 +12,6 @@ class Searchable {
 
   public const SCHEDULES = ['job.job' , 'description'];
 
-  public const JOB_SERVICES = ['name'];
+  public const SERVICES = ['name'];
 
 }

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
-use App\Models\JobService;
+use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +16,7 @@ class ServiceController extends Controller
 
     public function index (Request $request) {
 
-        $service = new JobService();
+        $service = new Service();
 
         $query = $service
             ->searchable($request)
@@ -33,8 +33,8 @@ class ServiceController extends Controller
 
                 $collection[] = [
                     'id'   => $service->id,
-                    'name' => $service->name,
-                    'childs' => $this->manageChild($service->childs),
+                    'jasa' => $service->service,
+                    'kategori' => $this->manageChild($service->childs),
                 ];
 
             }else{
@@ -60,7 +60,7 @@ class ServiceController extends Controller
             'description' => 'nullable',
         ]);
 
-        $create = JobService::create($request->all());
+        $create = Service::create($request->all());
         
         if( !$create ) {
             return $this->errorResponse( 'Server Error !' , 500);
@@ -70,14 +70,14 @@ class ServiceController extends Controller
 
     }
 
-    public function update (Request $request, JobService $service) {
+    public function update (Request $request, Service $service) {
 
         return $this
             ->modelUpdateHasChanged( $service, $request);
 
     }
 
-    public function destroy (JobService $service) {
+    public function destroy (Service $service) {
         
         $result = DB::transaction(function () use ($service) {
 

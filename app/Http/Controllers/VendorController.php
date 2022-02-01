@@ -8,12 +8,14 @@ use App\Http\Resources\VendorCollection;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
+use App\Models\Contact;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use TaylorNetwork\UsernameGenerator\Facades\UsernameGenerator;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class VendorController extends Controller
 {
@@ -37,21 +39,21 @@ class VendorController extends Controller
 
     }
 
-    public function store (VendorStoreRequest $request) {
-
+    public function store(VendorStoreRequest $request) {
+      
       $request->validated();
 
       $result = DB::transaction( function() use ($request) {
         
         $user = User::create([
-          'username' => UsernameGenerator::generate($request->name),
-          'password' => Hash::make($request->phone)
+          'username' => UsernameGenerator::generate($request->vendor_name),
+          'password' => Hash::make($request->vendor_password),
+          'role'     => 'vendor'
         ]);
 
-        $vendor = Vendor::create([
-          'name'    => $request->name,
-          'address' => $request->address ?? null,
-          'user_id' => $user->id,
+        $vendor = $user->vendor()->create([
+          'name' => $request->vendor_name,
+          'address' => $request->vendor_address,
         ]);
 
         $vendor->contacts()->save( 

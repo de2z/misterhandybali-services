@@ -27,26 +27,26 @@ class VendorStoreRequest extends FormRequest
     public function rules()
     {
         return [
-          'name' => 'required',
-          'address' => 'nullable',
-          'phone'   => 'required|phone:ID|unique:contacts,contact',
-          'password' => 'required',
+          'vendor_name' => 'required',
+          'vendor_address' => 'nullable',
+          'vendor_phone'   => 'required|phone:ID|unique:contacts,contact',
+          'vendor_password' => 'required',
         ];
     }
 
     public function messages()
     {
       return [
-        'phone.phone' => ValidationMessage::PHONE_NOT_ID,
-        'phone.unique' => ValidationMessage::PHONE_ALREADY_EXISTS,
+        'vendor_phone.phone' => ValidationMessage::PHONE_NOT_ID,
+        'vendor_phone.unique' => ValidationMessage::PHONE_ALREADY_EXISTS,
       ];
     }
 
     protected function prepareForValidation()
     {
-      $this->merge(['phone' => PhoneNumber::make( $this->phone , 'ID')->formatInternational() ]);
+      $this->merge(['vendor_phone' => PhoneNumber::make( $this->vendor_phone , 'ID')->formatInternational() ]);
     }
-
+    
     protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
     {
       throw new ApiValidationException( $validator );

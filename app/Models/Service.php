@@ -19,6 +19,6 @@ class Service extends Model
     // Relation
 
     public function childs () {
-        return $this->hasMany(JobService::class , 'parent_id' , 'id');
+        return $this->hasMany(Service::class , 'parent_id' , 'id');
     }
 }

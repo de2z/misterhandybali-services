@@ -20,7 +20,6 @@ class User extends Authenticatable
      * @var string[]
      */
     protected $fillable = [
-        'type',
         'username',
         'password',
         'role',
