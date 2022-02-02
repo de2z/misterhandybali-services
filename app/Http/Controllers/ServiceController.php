@@ -39,7 +39,12 @@ class ServiceController extends Controller
 
             }else{
 
-                $collection[] = $service;
+                $collection[] = [
+                    'id' => $service->id,
+                    'jasa' => $service->service,
+                    'harga' => $service->price,
+                    'harga_dihitung' => $service->price_as_off
+                ];
 
             }
 
@@ -107,7 +112,12 @@ class ServiceController extends Controller
                 $result[] = $child;
                 $this->manageChild($child->childs);
             }else{
-                $result[] = $child;
+                $result[] =[
+                    'id' => $child->id,
+                    'jasa' => $child->service,
+                    'harga' => $child->price,
+                    'harga_dihitung' => $child->price_as_off
+                ];
             }
         }
 
