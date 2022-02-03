@@ -109,6 +109,11 @@ Route::group([
       Route::get('{customer}/contact' , [CustomerController::class , 'contact']);
     });
 
+    Route::prefix('service')->group(function () {
+      Route::get('priceasoff' , [ServiceController::class , 'priceasoff']);
+      Route::get('all' , [ServiceController::class , 'all']);
+    });
+
     Route::prefix('vendor')->group(function () {
       Route::get('{vendor}/contact' , [VendorController::class , 'contacts']);
       Route::get('{vendor}/service' , [VendorController::class, 'services']);
@@ -168,7 +173,7 @@ Route::group([
       ->middleware('role:admin');
     
   Route::resource('service' , ServiceController::class)
-      ->only(['index' , 'update' , 'store' , 'destroy'])
+      ->only(['index' , 'update' , 'store' , 'destroy', 'show'])
       ->middleware('role:admin');
 
   Route::resource('status' , StatusController::class)

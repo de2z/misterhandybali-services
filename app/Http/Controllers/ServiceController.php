@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ServiceStoreRequest;
+use App\Http\Resources\ServiceResource;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
 class ServiceController extends Controller
@@ -55,17 +58,17 @@ class ServiceController extends Controller
 
     }
 
-    public function store (Request $request) {
+    public function store (ServiceStoreRequest $request) {
 
-        $request->validate([
-            'name' => 'required',
-            'parent_id' => 'nullable',
-            'per' => 'nullable',
-            'price_as_off' => 'nullable',
-            'description' => 'nullable',
+        $request->validated();
+
+        $create = Service::create([
+            'name' => $request->layanan_name, 
+            'parent_id' => $request->layanan_kategori, 
+            'price_as_off' => $request->layanan_harga_dihitung, 
+            'price' => $request->layanan_harga, 
+            'description' => $request->layanan_keterangan,
         ]);
-
-        $create = Service::create($request->all());
         
         if( !$create ) {
             return $this->errorResponse( 'Server Error !' , 500);
@@ -99,6 +102,35 @@ class ServiceController extends Controller
         return $result ? 
             $this->successResponse() : $this->errorResponse();
         
+    }
+
+    public function priceasoff() {
+        
+        $collection = collect( Service::where('price_as_off' , '<>' , null)->get() )
+            ->groupBy('price_as_off')
+            ->toArray();
+
+        $data = [];
+
+        foreach(array_keys($collection) as $val) {
+            $data[] = ['tipe' => $val];
+        }
+
+        return $this->dataResponse($data);
+
+    }
+
+    public function all() {
+        $data = Service::select('id','service as jasa' ,)->get()->toArray();
+
+        return $this->dataResponse($data);
+    }
+
+    public function show(Service $service , Request $request) {
+
+        $data = (new ServiceResource($service))->toArray($request);
+
+        return $this->dataResponse($data);
     }
 
     // Private function 

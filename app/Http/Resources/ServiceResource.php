@@ -15,7 +15,11 @@ class ServiceResource extends JsonResource
     public function toArray($request)
     {
         return [
-            
+            'id' => $this->id,
+            'jasa' => $this->service,
+            'harga' => $this->price,
+            'harga_dihitung' => $this->price_as_off,
+            'kategori' => $this->parent_id
         ];
     }
 }
