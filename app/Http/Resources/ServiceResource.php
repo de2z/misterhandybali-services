@@ -19,7 +19,8 @@ class ServiceResource extends JsonResource
             'jasa' => $this->service,
             'harga' => $this->price,
             'harga_dihitung' => $this->price_as_off,
-            'kategori' => $this->parent_id
+            'kategori' => $this->parent_id,
+            'keterangan' => $this->description,
         ];
     }
 }
