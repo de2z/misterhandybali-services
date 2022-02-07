@@ -28,7 +28,7 @@ class ServiceStoreRequest extends FormRequest
             "layanan_name" => "required",
             "layanan_harga" => "nullable",
             "layanan_harga_dihitung" => "nullable",
-            "layanan_keterangan" => "nulllable",
+            "layanan_keterangan" => "nullable",
             "layanan_kategori" => "nullable",
         ];
     }

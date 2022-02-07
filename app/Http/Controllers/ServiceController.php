@@ -63,7 +63,7 @@ class ServiceController extends Controller
         $request->validated();
 
         $create = Service::create([
-            'name' => $request->layanan_name, 
+            'service' => $request->layanan_name, 
             'parent_id' => $request->layanan_kategori, 
             'price_as_off' => $request->layanan_harga_dihitung, 
             'price' => $request->layanan_harga, 

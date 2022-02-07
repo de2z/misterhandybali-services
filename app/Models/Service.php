@@ -12,7 +12,7 @@ class Service extends Model
         customModelHelper;
 
     
-    protected $fillable = ['name' , 'parent_id' , 'price_as_off' , 'price' , 'description'];
+    protected $fillable = ['service' , 'parent_id' , 'price_as_off' , 'price' , 'description'];
 
     protected $hidden = ['created_at' , 'updated_at'];
 
