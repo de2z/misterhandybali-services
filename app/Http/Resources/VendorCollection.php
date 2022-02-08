@@ -24,6 +24,9 @@ class VendorCollection extends ResourceCollection
               'alamat'    => $val->address,
               'kontak'    => collect($val->contacts)->groupBy('type')->map( function ($val){
                 return $val[0]->contact;
+              }),
+              'jasa'      => collect($val->services)->map(function ($v) {
+                return $v->service->service;
               })
             ];
           })

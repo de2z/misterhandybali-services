@@ -22,7 +22,7 @@ class Vendor extends Model
     }
 
     public function services() {
-      return $this->hasMany( VendorService::class );
+      return $this->hasMany( ServiceVendor::class );
     }
 
     public function status() {

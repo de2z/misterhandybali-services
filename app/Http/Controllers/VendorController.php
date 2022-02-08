@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Requests\VendorStoreRequest;
+use App\Http\Requests\VendorUpdateRequest;
 use App\Http\Resources\VendorCollection;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
@@ -39,6 +40,19 @@ class VendorController extends Controller
 
     }
 
+    public function update(VendorUpdateRequest $request, Vendor $vendor) {
+
+      $request->validated();
+
+      $vendor->name = $request->vendor_name;
+      $vendor->address = $request->vendor_address;
+
+      $vendor->save();
+
+      return response(200);
+
+    }
+
     public function store(VendorStoreRequest $request) {
       
       $request->validated();
@@ -62,6 +76,10 @@ class VendorController extends Controller
             'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational(),
           ])
         );
+
+        $vendor->services()->saveMany([
+
+        ]);
 
         return $vendor;
 
