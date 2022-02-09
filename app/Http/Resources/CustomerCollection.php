@@ -17,13 +17,14 @@ class CustomerCollection extends ResourceCollection
     public function toArray($request)
     {
         $collection = [
-          'data'  => $this->resource->map(function ($val) use ($request) {
+          'data'  => $this->resource->map(function ($val) {
             return [
-              'id'  => $val->id,
-              'name' => $val->name,
+              'id'  => $val->uuid,
+              'nama' => $val->name,
               'alamat' => $val->address,
-              'createdAt' => $val->created_at,
-              'updatedAt' => $val->updated_at,
+              'kontak'    => collect($val->contacts)->groupBy('type')->map( function ($val){
+                return $val[0]->contact;
+              }),
             ];
           })
         ];

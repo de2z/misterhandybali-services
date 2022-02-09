@@ -73,13 +73,9 @@ class VendorController extends Controller
         $vendor->contacts()->save( 
           new Contact([ 
             'type' => 'phone', 
-            'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational(),
+            'contact' => PhoneNumber::make($request->vendor_phone , 'ID')->formatInternational(),
           ])
         );
-
-        $vendor->services()->saveMany([
-
-        ]);
 
         return $vendor;
 
