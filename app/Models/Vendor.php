@@ -32,6 +32,10 @@ class Vendor extends Model
     public function user() {
       return $this->belongsTo(User::class);
     }
+
+    public function timelines() {
+      return $this->morphMany(Timeline::class , 'timelineable');
+    }
     
     public function getRouteKeyName()
     {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Config\StatusTimeline;
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
@@ -10,6 +11,7 @@ use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Contact;
+use App\Models\Timeline;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
@@ -75,6 +77,10 @@ class VendorController extends Controller
             'type' => 'phone', 
             'contact' => PhoneNumber::make($request->vendor_phone , 'ID')->formatInternational(),
           ])
+        );
+
+        $vendor->timelines()->save(
+          new Timeline(StatusTimeline::VENDOR_REGISTER)
         );
 
         return $vendor;
