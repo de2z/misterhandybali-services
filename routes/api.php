@@ -115,11 +115,11 @@ Route::group([
     });
 
     Route::prefix('vendor')->group(function () {
-      Route::get('{vendor}/contact' , [VendorController::class , 'contacts']);
+      Route::get('{vendor}/contact' , [VendorController::class, 'contacts']);
       Route::get('{vendor}/service' , [VendorController::class, 'services']);
       Route::put('{vendor}/service/{vendor_service}' , [VendorController::class , 'updateservice']);
       Route::delete('{vendor}/service/{vendor_service}', [VendorController::class , 'deleteservice']);
-      Route::get('{vendor}/restore' , [VendorController::class , 'restore']);
+      Route::get('{vendor}/restore' , [VendorController::class, 'restore']);
     });
 
     Route::prefix('job')->group(function () {

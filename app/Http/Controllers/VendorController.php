@@ -99,4 +99,18 @@ class VendorController extends Controller
 
     }
     
+    public function contacts(Request $request, Vendor $vendor) {
+
+      $contacts = collect($vendor->contacts)->groupBy('type')->map(function ($val) { 
+        return [
+          'id' => $val[0]->id,
+          'kontak' => $val[0]->contact,
+          'verified' => $val[0]->verified
+        ];
+      })->toArray($request);
+
+      return $this->dataResponse($contacts);
+
+    }
+
 }
