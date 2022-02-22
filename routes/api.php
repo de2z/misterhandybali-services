@@ -112,6 +112,7 @@ Route::group([
     Route::prefix('service')->group(function () {
       Route::get('priceasoff' , [ServiceController::class , 'priceasoff']);
       Route::get('all' , [ServiceController::class , 'all']);
+      Route::get('tree' , [ServiceController::class, 'tree']);
     });
 
     Route::prefix('vendor')->group(function () {

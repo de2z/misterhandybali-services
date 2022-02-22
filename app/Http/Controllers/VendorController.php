@@ -113,4 +113,17 @@ class VendorController extends Controller
 
     }
 
+    public function services(Vendor $vendor) {
+
+      $collection = collect($vendor->services)->map(function ($val) {
+        return [
+          'id' => $val->service_id,
+          'jasa' => $val->service->service
+        ];
+      });
+
+      return response()->json($collection);
+
+    }
+
 }

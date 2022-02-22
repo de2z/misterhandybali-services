@@ -16,7 +16,7 @@ class CreateContactsTable extends Migration
         Schema::create('contacts', function (Blueprint $table) {
             $table->id();
             $table->string('type');
-            $table->string('contact')->unique();
+            $table->string('contact');
             $table->boolean('verified')->default(0);
             $table->timestamp('verified_at')->nullable();
             $table->morphs('contactable');

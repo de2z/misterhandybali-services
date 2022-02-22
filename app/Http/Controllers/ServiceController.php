@@ -133,6 +133,43 @@ class ServiceController extends Controller
         return $this->dataResponse($data);
     }
 
+    public function tree(Request $request) {
+        $service = new Service();
+
+        $query = $service
+            ->searchable($request)
+            ->orderSync()
+            ->where('parent_id' , null)
+            ->get();
+
+        $collection = [];  
+
+        foreach( $query as $service ) {
+        
+        
+            if( count( $service->childs ) ) {
+
+                $collection[] = [
+                    'key'   => $service->id,
+                    'title' => $service->service,
+                    'children' => $this->manageChildTree($service->childs),
+                ];
+
+            }else{
+
+                $collection[] = [
+                    'key' => $service->id,
+                    'title' => $service->service,
+                ];
+
+            }
+
+        }
+        
+
+        return $this->dataResponse( $collection );
+    }
+
     // Private function 
 
     private function manageChild( $children ) {
@@ -149,6 +186,25 @@ class ServiceController extends Controller
                     'jasa' => $child->service,
                     'harga' => $child->price,
                     'harga_dihitung' => $child->price_as_off
+                ];
+            }
+        }
+
+        return $result;
+
+    }
+
+    private function manageChildTree( $children ) {
+        $result = [];
+
+        foreach( $children as $child) {
+            if( count($child->childs) ){
+                $result[] = $child;
+                $this->manageChild($child->childs);
+            }else{
+                $result[] =[
+                    'key' => $child->id,
+                    'title' => $child->service,
                 ];
             }
         }
