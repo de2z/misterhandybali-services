@@ -15,12 +15,11 @@ class CreateVendorsTable extends Migration
     {
         Schema::create('vendors', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
+            $table->string('email')->unique();
+            $table->string('phone')->unique();
+            $table->text('profile_path')->nullable();
+            $table->boolean('is_active')->default(1);
             $table->foreignId('user_id')->constrained();
-            $table->string('name');
-            $table->text('address')->nullable();
-            $table->softDeletes();
-            $table->timestamps();
         });
     }
 
@@ -31,6 +30,6 @@ class CreateVendorsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('vendorss');
+        Schema::dropIfExists('vendors');
     }
 }

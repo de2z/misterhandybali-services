@@ -14,14 +14,11 @@ class CreateJobsTable extends Migration
     public function up()
     {
         Schema::create('jobs', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('customer_id')->constrained();
+            $table->string('code')->primary();
+            $table->text('description')->nullable();
             $table->foreignId('service_id')->constrained();
+            $table->foreignId('customer_id')->constrained();
             $table->json('location');
-            $table->text('description');
-            $table->text('analysis')->nullable();
-            $table->text('denied_description')->nullable();
-            $table->softDeletes();
             $table->timestamps();
         });
     }

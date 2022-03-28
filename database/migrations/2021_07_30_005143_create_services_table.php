@@ -16,9 +16,9 @@ class CreateServicesTable extends Migration
         Schema::create('services', function (Blueprint $table) {
             $table->id();
             $table->string('service');
-            $table->tinyInteger('parent_id')->unsigned()->nullable();
-            $table->string('price_as_off')->nullable();
             $table->integer('price')->nullable();
+            $table->string('price_as_off')->nullable();
+            $table->unsignedBigInteger('catogory_id')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
         });

@@ -14,14 +14,13 @@ class CreateSchedulesTable extends Migration
     public function up()
     {
         Schema::create('schedules', function (Blueprint $table) {
-            $table->uuid('id')->primary();
-            $table->string('job_id');
+            $table->id();
+            $table->char('job_code');
             $table->date('start');
             $table->date('end')->nullable();
-            $table->text('description')->nullable();
-            $table->softDeletes();
+            $table->text('description');
 
-            $table->foreign('job_id')->references('id')->on('jobs');
+            $table->foreign('job_code')->on('jobs')->references('code');
         });
     }
 

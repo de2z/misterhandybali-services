@@ -21,6 +21,7 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'username',
+        'name',
         'password',
         'role',
     ];
@@ -44,10 +45,6 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
-
-    public function username() {
-      return 'username';
-    }
 
     // Relation Model
 

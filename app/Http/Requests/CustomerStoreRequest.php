@@ -27,10 +27,10 @@ class CustomerStoreRequest extends FormRequest
     public function rules()
     {
         return [
-          'name' => 'required',
-          'address' => 'nullable',
-          'phone'   => 'required|phone:ID|unique:contacts,contact',
-          'password' => 'required',
+          'name'      => 'required',
+          'email'     => 'required|email',
+          'phone'     => 'required|phone:ID|unique:customers,phone',
+          'password'  => 'required',
         ];
     }
 

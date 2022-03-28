@@ -2,46 +2,23 @@
 
 namespace App\Models;
 
-use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Searchable\Searchable;
-use Spatie\Searchable\SearchResult;
 
-class Customer extends Model implements Searchable
+class Customer extends Model
 {
-    use HasFactory,
-        customModelHelper, 
-        SoftDeletes;
+    use HasFactory;
 
-    protected $fillable = ['name' , 'address'];
+    public $timestamps = false;
 
-    protected $hidden = ['id' , 'deleted_at'];
-    
+    protected $fillable = ['email' , 'phone' , 'user_id'];
 
-    /*
-    * Relation Model
-    */ 
-
-    public function contacts() {
-      return $this->morphMany( Contact::class , 'contactable' );
+    public function jobs(){
+        return $this->hasMany(Job::class);
     }
 
     public function user() {
-      return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
-
-    // Spatie Helper Searchable model
-
-    public function getSearchResult(): SearchResult {
-
-      return new SearchResult(
-        $this,
-        $this->name,
-        '/' . $this->id
-      );
-
-    } 
 
 }

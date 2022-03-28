@@ -8,7 +8,4 @@ use Illuminate\Database\Eloquent\Model;
 class Status extends Model
 {
     use HasFactory;
-
-    protected $fillable = ['status' , 'belongs_to' , 'step', 'description'];
-    public $timestamps = false;
 }

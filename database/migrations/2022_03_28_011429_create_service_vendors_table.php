@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTimelinesTable extends Migration
+class CreateServiceVendorsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,12 +13,10 @@ class CreateTimelinesTable extends Migration
      */
     public function up()
     {
-        Schema::create('timelines', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('status_id')->constrained();
-            $table->text('description')->nullable();
-            $table->morphs('timelineable');
-            $table->timestamps();
+        Schema::create('service_vendors', function (Blueprint $table) {
+            $table->foreignId('vendor_id')->constrained();
+            $table->foreignId('service_id')->constrained();
+            $table->primary(['vendor_id' , 'service_id']);
         });
     }
 
@@ -29,6 +27,6 @@ class CreateTimelinesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('timelines');
+        Schema::dropIfExists('service_vendors');
     }
 }

@@ -45,24 +45,19 @@ class CustomerController extends Controller
 
       $result = DB::transaction( function() use ($request) {
         
-        $customer = Customer::create([
+        $user = User::create([
           'name' => $request->name,
-          'address' => $request->address ?? null,
-        ]);
-
-        $customer->user()->create([
-          'username' => UsernameGenerator::generate($customer->name),
           'password' => Hash::make($request->password),
+          'role' => 'customer',
         ]);
 
-        $customer->contacts()->save( 
-          new Contact([ 
-            'type' => 'phone', 
-            'contact' => PhoneNumber::make($request->phone , 'ID')->formatInternational(),
-          ])
-        );
 
-        return $customer;
+        $user->customer()->create([
+          'email' => $request->email,
+          'phone' => $request->phone,
+        ]);
+
+        return $user;
 
       });
       

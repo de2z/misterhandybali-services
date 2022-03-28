@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTimelinesChangeMorphableType extends Migration
+class CreateScheduleVendorsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +13,10 @@ class CreateTimelinesChangeMorphableType extends Migration
      */
     public function up()
     {
-        Schema::table('timelines', function (Blueprint $table) {
-            
-            $table->string('timelineable_id')->change();
-
+        Schema::create('schedule_vendors', function (Blueprint $table) {
+            $table->foreignId('vendor_id')->constrained();
+            $table->foreignId('schedule_id')->constrained();
+            $table->primary(['vendor_id' , 'schedule_id']);
         });
     }
 
@@ -27,8 +27,6 @@ class CreateTimelinesChangeMorphableType extends Migration
      */
     public function down()
     {
-        Schema::table('timelines', function (Blueprint $table) {
-            //
-        });
+        Schema::dropIfExists('schedule_vendors');
     }
 }

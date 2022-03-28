@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCustomersTable extends Migration
+class CreateJobStatusesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,14 +13,14 @@ class CreateCustomersTable extends Migration
      */
     public function up()
     {
-        Schema::create('customers', function (Blueprint $table) {
-            $table->id();
-            $table->uuid('uuid')->unique();
-            $table->foreignId('user_id')->constrained();
-            $table->string('name');
-            $table->string('address')->nullable();
-            $table->softDeletes();
+        Schema::create('job_statuses', function (Blueprint $table) {
+            $table->char('job_code');
+            $table->foreignId('status_id')->constrained();
+            $table->primary(['job_code' , 'status_id']);
             $table->timestamps();
+
+            $table->foreign('job_code')->on('jobs')->references('code');
+
         });
     }
 
@@ -31,6 +31,6 @@ class CreateCustomersTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('customers');
+        Schema::dropIfExists('job_statuses');
     }
 }

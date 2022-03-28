@@ -14,15 +14,13 @@ class CreateTransactionsTable extends Migration
     public function up()
     {
         Schema::create('transactions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->string('payment_id');
-            $table->string('proof')->nullable();
-            $table->text('description')->nullable();
-            $table->dateTime('transaction_date')->useCurrent();
-            $table->dateTime('transaction_updated')->useCurrent();
-            $table->softDeletes('transaction_deleted');
+            $table->id();
+            $table->dateTime('transaction_date');
+            $table->text('payment_proof');
+            $table->integer('amount');
+            $table->char('job_code');
 
-            $table->foreign('payment_id')->on('payments')->references('id');
+            $table->foreign('job_code')->on('jobs')->references('code');
 
         });
     }
