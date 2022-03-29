@@ -8,4 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Vendor extends Model
 {
     use HasFactory;
+
+    public $timestamps = false;
+
+    protected $fillable = ['email' , 'phone' , 'user_id'];
+
 }

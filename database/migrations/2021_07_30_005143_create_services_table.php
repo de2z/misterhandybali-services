@@ -18,7 +18,7 @@ class CreateServicesTable extends Migration
             $table->string('service');
             $table->integer('price')->nullable();
             $table->string('price_as_off')->nullable();
-            $table->unsignedBigInteger('catogory_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
             $table->text('description')->nullable();
             $table->timestamps();
         });

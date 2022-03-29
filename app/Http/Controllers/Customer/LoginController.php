@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerLoginRequest;
 use App\Http\Traits\useResponse;
 use App\Models\Customer;
+use Exception;
 use Illuminate\Support\Facades\Hash;
+use Propaganistas\LaravelPhone\PhoneNumber;
 
 class LoginController extends Controller
 {
@@ -16,8 +18,16 @@ class LoginController extends Controller
     {
         $request->validated();
 
-        $user = Customer::where(function ($query) use ($request) {
-            $query->where('email' , $request->user)->orWhere('phone' , $request->user);
+        $loginuser = '';
+
+        try {
+            $loginuser = PhoneNumber::make($request->user , 'ID')->formatInternational();
+        }catch(Exception $ex) {
+            $loginuser = $request->user;
+        }
+
+        $user = Customer::where(function ($query) use ($loginuser) {
+            $query->where('email' , $loginuser)->orWhere('phone' , $loginuser);
         });
 
         if( !$user->exists() ) {
@@ -35,5 +45,6 @@ class LoginController extends Controller
             'nama' => $user->user->name,
             'id' => $user->id,
         ]) : $this->errorResponse(null , 500);
+    
     }
 }

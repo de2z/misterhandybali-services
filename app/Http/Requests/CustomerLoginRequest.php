@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use App\Exceptions\ApiValidationException;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class CustomerLoginRequest extends FormRequest
 {

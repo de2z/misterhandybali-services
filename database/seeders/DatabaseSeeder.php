@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Vendor;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -14,13 +15,11 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
-            UserSeeder::class,
             StatusSeeder::class,
-            PaymentMethodSeeder::class,
             ServiceSeeder::class,
-            CustomerSeeder::class,
-            VendorSeeder::class,
-            ContactSeeder::class,
         ]);
+
+        Vendor::factory(6)->create();
+
     }
 }

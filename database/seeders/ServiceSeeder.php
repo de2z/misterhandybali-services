@@ -19,69 +19,87 @@ class ServiceSeeder extends Seeder
 
     public function dataseeder() {
         return [
+            // 1
             [
                 'service' => 'Service AC',
-                'parent_id' => null,
+                'category_id' => null,
                 'price_as_off' => null,
                 'price' => null,
                 'description' => null
             ],
             [
-                'service' => 'Installasi AC',
-                'parent_id' => 1,
+                'service' => 'Cleaning AC',
+                'category_id' => 1,
                 'price_as_off' => 'unit',
-                'price' => 60000,
-                'description' => 'Installasi AC Rp. 60.000,- per unit'
+                'price' => 82000,
+                'description' => null,
             ],
             [
-                'service' => 'Cuci AC',
-                'parent_id' => 1,
+                'service' => 'Tambah Freon AC',
+                'category_id' => 1,
                 'price_as_off' => 'unit',
-                'price' => 44000,
-                'description' => 'Cuci AC Rp. 44.000,- per unit'
+                'price' => 50000,
+                'description' => null,
             ],
+            // 4
             [
-                'service' => 'Listrik',
-                'parent_id' => null,
+                'service' => 'Sipil',
+                'category_id' => null,
                 'price_as_off' => null,
                 'price' => null,
                 'description' => null
             ],
             [
-                'service' => 'Konselting Listrik',
-                'parent_id' => 4,
-                'price_as_off' => 'meter',
-                'price' => 15000,
-                'description' => 'Konselting Listrik Rp. 15.000,- per meter'
+                'service' => 'Pasang Keramik Lantai',
+                'category_id' => 4,
+                'price_as_off' => 'm2',
+                'price' => 72500,
+                'description' => null
             ],
             [
-                'service' => 'Instalasi Listrik',
-                'parent_id' => 4,
-                'price_as_off' => 'meter',
-                'price' => 20000,
-                'description' => 'Instalasi AC Rp. 20.000,- per meter'
+                'service' => 'Pasang Keramik Dinding',
+                'category_id' => 4,
+                'price_as_off' => 'm2',
+                'price' => 90000,
+                'description' => null
             ],
             [
-                'service' => 'Las & Besi',
-                'parent_id' => null,
+                'service' => 'Cat Dinding',
+                'category_id' => 4,
+                'price_as_off' => 'm2',
+                'price' => 30000,
+                'description' => null
+            ],
+            // 8
+            [
+                'service' => 'Plumbing',
+                'category_id' => null,
                 'price_as_off' => null,
                 'price' => null,
                 'description' => null
             ],
             [
-                'service' => 'Las Pagar',
-                'parent_id' => 7,
-                'price_as_off' => 'meter-persegi',
-                'price' => 15000,
-                'description' => 'Las Pagar Rp. 15.000,- per meter-persegi'
+                'service' => 'Pemipaaan',
+                'category_id' => 8,
+                'price_as_off' => 'meter',
+                'price' => 24000,
+                'description' => null
             ],
             [
-                'service' => 'Las Besi',
-                'parent_id' => 7,
-                'price_as_off' => 'meter',
-                'price' => 10000,
-                'description' => 'Las Besi Rp. 10.000,- per meter'
+                'service' => 'Pasang Bak Zink',
+                'category_id' => 8,
+                'price_as_off' => 'set',
+                'price' => 350000,
+                'description' => null
             ],
+            // 11
+            [
+                'service' => 'Pasang CCTV',
+                'category_id' => null,
+                'price_as_off' => 'pcs',
+                'price' => 220000,
+                'description' => null
+            ]
             
         ];
     }

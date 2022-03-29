@@ -16,7 +16,6 @@ class CreateJobsTable extends Migration
         Schema::create('jobs', function (Blueprint $table) {
             $table->string('code')->primary();
             $table->text('description')->nullable();
-            $table->foreignId('service_id')->constrained();
             $table->foreignId('customer_id')->constrained();
             $table->json('location');
             $table->timestamps();
