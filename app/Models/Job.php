@@ -12,17 +12,26 @@ class Job extends Model
 
     public $incrementing = false;
 
-    protected $fillable = ['code' , 'description' , 'service_id' , 'customer_id' , 'location'];
+    protected $fillable = ['code' , 'description' , 'customer_id' , 'location'];
 
     public static function boot() {
         parent::boot();
         self::creating(function ($model) {
-            $model->code = Str::uuid();
+            $model->code = Str::uuid()->toString();
         });
     }    
 
     public function services() {
-        return $this->hasMany(JobService::class , 'job_code' , 'code');
+        return $this->belongsToMany(Service::class, 'job_service' , 'job_code' , 'service_id' , 'code');
+    }
+
+    public function timelines() {
+      return $this->belongsToMany(Status::class,  'job_status' , 'job_code' , 'status_id' , 'code')
+        ->withTimestamps();
+    }
+
+    public function customer() {
+      return $this->belongsTo(Customer::class);
     }
 
 }

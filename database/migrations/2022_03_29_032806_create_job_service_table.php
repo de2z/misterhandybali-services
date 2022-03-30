@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateJobServicesTable extends Migration
+class CreateJobServiceTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateJobServicesTable extends Migration
      */
     public function up()
     {
-        Schema::create('job_services', function (Blueprint $table) {
+        Schema::create('job_service', function (Blueprint $table) {
             $table->string('job_code');
             $table->foreignId('service_id')->constrained();
 
@@ -29,6 +29,6 @@ class CreateJobServicesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('job_services');
+        Schema::dropIfExists('job_service');
     }
 }

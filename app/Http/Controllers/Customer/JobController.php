@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Events\JobCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\JobOrderRequest;
 use App\Http\Traits\useResponse;
 use Illuminate\Support\Facades\DB;
 use App\Models\Job;
-use App\Models\JobService;
 
 class JobController extends Controller
 {
@@ -20,26 +20,65 @@ class JobController extends Controller
 
         $result = DB::transaction(function () use ($request) {
 
-            $job = new Job;
-            $job->description = $request->description;
-            $job->customer_id = $request->user()->id;
-            $job->location    = $request->location;
+            $job = Job::create([
+              'description' => $request->description,
+              'customer_id' => $request->user()->customer->id,
+              'location'    => $request->location,
+            ]);
             
-            $services = [];
-
-            foreach($request->service_id as $id) {
-                $services[] = new JobService(['service_id' => $id]);
-            }
+            $job->services()->sync($request->services);
             
+            $job->timelines()->attach(1);
 
-            $job->service()->saveMany( $services );
+            return $job;
 
         });
 
-        dd(Job::all());
+        if( $result ) {
+            event(new JobCreated([
+              'description' => $result->description,
+              'customer'    => $result->customer->user->name,
+              'code'        => $result->code,
+              'status'      => $result->timelines()->first()->status,
+            ]));
+            return $this->successResponse();
+        }
 
-        return $result ?
-            $this->successResponse() : $this->errorResponse(null , 500);
+        return $this->errorResponse(null , 500);
+
+    }
+
+    public function list() {
+      
+      $jobs = (new Job())->latest()->paginate(15);
+
+      $collection = [];
+
+      $collection['data'] = collect($jobs->items())->map(function ($job) {
+        return [
+          'code' => $job->code,
+          'deskripsi' => $job->description,
+          'status'    => $job->timelines()->latest()->first()->status,
+          'created_at' => $job->created_at,
+          'updated_at' => $job->updated_at,
+          'services'      => collect($job->services)->map(function ($service) {
+            return [
+              'service' => $service->service,
+              'harga'   => $service->price,
+              'satuan'  => $service->price_as_off
+            ];
+          }),
+        ];
+      });
+
+      $collection['page'] = [
+        'hasMore' => $jobs->hasMorePages(),
+        'next'    => $jobs->nextPageUrl(),
+        'prev'    => $jobs->previousPageUrl(),
+        'total'   => $jobs->total(),
+      ];
+
+      return response()->json($collection);
 
     }
 

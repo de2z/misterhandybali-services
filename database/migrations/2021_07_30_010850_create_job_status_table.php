@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateJobStatusesTable extends Migration
+class CreateJobStatusTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateJobStatusesTable extends Migration
      */
     public function up()
     {
-        Schema::create('job_statuses', function (Blueprint $table) {
+        Schema::create('job_status', function (Blueprint $table) {
             $table->char('job_code');
             $table->foreignId('status_id')->constrained();
             $table->primary(['job_code' , 'status_id']);

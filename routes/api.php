@@ -34,6 +34,7 @@ Route::get('test' , function () {
       Route::get('/' , [CSProfileController::class , 'index']);
       Route::get('service' , [CSServiceController::class , 'index']);
       Route::post('order' , [CSJobController::class , 'order']);
+      Route::get('order' , [CSJobController::class , 'list']);
     });
 
   });

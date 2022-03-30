@@ -26,8 +26,8 @@ class JobOrderRequest extends FormRequest
     {
         return [
             'description' => 'nullable',
-            'service_id'  => 'required|array',
-            'service_id.*'=> 'exists:services,id',
+            'services'  => 'required|array',
+            'services.*'=> 'exists:services,id',
             'customer_id' => 'exists:customers,id',
             'location'    => 'required',
         ];
