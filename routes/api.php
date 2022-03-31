@@ -7,6 +7,7 @@ use App\Http\Controllers\Customer\ProfileController as CSProfileController;
 use App\Http\Controllers\Customer\RegisterController;
 use App\Http\Controllers\Customer\ServiceController as CSServiceController;
 use App\Http\Controllers\Customer\TransactionController as CSTransactionController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\TokenController;
@@ -60,6 +61,10 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);
+  });
+
+  Route::prefix('customer')->group(function() {
+    Route::get('/' , [CustomerController::class , 'index']);
   });
 
 });

@@ -2,19 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CustomerStoreRequest;
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Resources\CustomerCollection;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
-use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use TaylorNetwork\UsernameGenerator\Facades\UsernameGenerator;
-use Propaganistas\LaravelPhone\PhoneNumber;
 
 class CustomerController extends Controller
 {
@@ -36,32 +30,6 @@ class CustomerController extends Controller
         ->toArray($request);
       
       return $this->dataResponse($collection);
-
-    }
-
-    public function store( CustomerStoreRequest $request ) {
-      
-      $request->validated();
-
-      $result = DB::transaction( function() use ($request) {
-        
-        $user = User::create([
-          'name' => $request->name,
-          'password' => Hash::make($request->password),
-          'role' => 'customer',
-        ]);
-
-
-        $user->customer()->create([
-          'email' => $request->email,
-          'phone' => $request->phone,
-        ]);
-
-        return $user;
-
-      });
-      
-      return $result ? $this->successResponse() : $this->errorResponse(null , 500);
 
     }
 
