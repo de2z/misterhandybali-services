@@ -25,7 +25,7 @@ class GlobalController extends Controller
       $schedule     = Schedule::count();
       $customer     = Customer::count();
       $transaction  = Transaction::count();
-      $service      = Service::where('parent_id' , '<>' , null)->count();
+      $service      = Service::where('category_id' , '<>' , null)->count();
 
       return $this->dataResponse([
         'job'         => $jobs,
@@ -88,10 +88,6 @@ class GlobalController extends Controller
 
       return false;
 
-    }
-
-    public function loadvalidationmessage () {
-      return response()->json( ValidationMessage::load() );
     }
 
 }

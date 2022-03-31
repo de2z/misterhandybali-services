@@ -8,4 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class Transaction extends Model
 {
     use HasFactory;
+
+    public $timestamps = false; 
+    
+    protected $fillable = ['transaction_date' , 'payment_proof' , 'amount' , 'job_code'];
+
 }

@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\JobController as CSJobController;
 use App\Http\Controllers\Customer\LoginController as CSLoginController;
 use App\Http\Controllers\Customer\ProfileController as CSProfileController;
 use App\Http\Controllers\Customer\RegisterController;
 use App\Http\Controllers\Customer\ServiceController as CSServiceController;
+use App\Http\Controllers\Customer\TransactionController as CSTransactionController;
+use App\Http\Controllers\GlobalController;
+use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\TokenController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +39,8 @@ Route::get('test' , function () {
       Route::get('service' , [CSServiceController::class , 'index']);
       Route::post('order' , [CSJobController::class , 'order']);
       Route::get('order' , [CSJobController::class , 'list']);
+      Route::get('transaction' , [CSTransactionController::class , 'list']);
+      Route::post('upload/transaction/{job}' , [CSTransactionController::class , 'uploadproof']);
     });
 
   });
@@ -47,3 +53,13 @@ Route::get('test' , function () {
 // SPA Web Application
 
 Route::post('login' , [AuthController::class , 'login'])->name('login');
+
+Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
+
+  Route::delete('logout' , [AuthController::class , 'logout']);
+
+  Route::prefix('resource')->group(function () {
+    Route::get('count' , [GlobalController::class , 'count']);
+  });
+
+});
