@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Resources\CustomerCollection;
+use App\Http\Resources\CustomerResource;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Customer;
@@ -18,17 +19,17 @@ class CustomerController extends Controller
 
     public function index(Request $request) {
 
-      $customer = new Customer;
-    
-      $query = $customer
-        ->searchable($request)
-          ->orderSync()
-            ->paginate();
-
-      $collection = ( new CustomerCollection( $query ) )
-        ->usingpagination()
-        ->toArray($request);
+      $customers = User::where('role' , 'customer')->with('customer')->paginate();
       
+      $collection['data'] = collect($customers->items())->map(function($val) {
+        return (new CustomerResource($val));
+      });
+
+      $collection['page'] = [
+        'currentPage' => $customers->currentPage(),
+        'lastPage' => $customers->lastPage(),
+      ];
+
       return $this->dataResponse($collection);
 
     }

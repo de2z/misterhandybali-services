@@ -15,9 +15,13 @@ class VendorResources extends JsonResource
     public function toArray($request)
     {
         return [
-          'id'        => $this->uuid,
-          'nama'      => $this->name,
-          'alamat'    => $this->address,
+          'id'        => $this->id,
+          'name'      => $this->name,
+          'phone'     => $this->vendor->phone,
+          'email'     => $this->vendor->email,
+          'service'   => collect($this->vendor->services()->get())->map(function ($service) {
+            return $service->service;
+          })
         ];
     }
 }

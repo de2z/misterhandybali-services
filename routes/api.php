@@ -10,7 +10,9 @@ use App\Http\Controllers\Customer\TransactionController as CSTransactionControll
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -65,6 +67,15 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('customer')->group(function() {
     Route::get('/' , [CustomerController::class , 'index']);
+  });
+
+  Route::prefix('vendor')->group(function () {
+    Route::get('/' , [VendorController::class , 'index']);
+    Route::post('/' , [VendorController::class , 'store']);
+  });
+
+  Route::prefix('service')->group(function() {
+    Route::get('all' , [ServiceController::class , 'all']);
   });
 
 });

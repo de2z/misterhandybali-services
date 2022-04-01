@@ -121,7 +121,7 @@ class ServiceController extends Controller
     }
 
     public function all() {
-        $data = Service::select('id','service as jasa' ,)->get()->toArray();
+        $data = Service::select('id','service as jasa')->get()->toArray();
 
         return $this->dataResponse($data);
     }

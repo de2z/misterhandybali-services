@@ -17,7 +17,8 @@ class CustomerResource extends JsonResource
         return [
           'id'  => $this->id,
           'name' => $this->name,
-          'alamat' => $this->address,
+          'phone' => $this->customer->phone,
+          'email' => $this->customer->email,
           'createdAt' => $this->created_at,
           'updatedAt' => $this->updated_at,
         ];

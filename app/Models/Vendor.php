@@ -13,4 +13,8 @@ class Vendor extends Model
 
     protected $fillable = ['email' , 'phone' , 'user_id'];
 
+    public function services() {
+        return $this->belongsToMany(Service::class);
+    }
+
 }

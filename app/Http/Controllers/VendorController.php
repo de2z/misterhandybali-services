@@ -6,7 +6,6 @@ use App\Http\Config\StatusTimeline;
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
-use App\Http\Resources\VendorCollection;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
@@ -26,9 +25,18 @@ class VendorController extends Controller
         ControllerHelper;
 
     
-    public function index (Request $request) {
+    public function index () {
       
-      $collection = ( new VendorCollection(Vendor::latest()->paginate()) )->usingpagination()->toArray($request);
+      $vendors = User::where('role' , 'vendor')->with('vendor')->paginate();
+      
+      $collection['data'] = collect($vendors->items())->map(function($val) {
+        return (new VendorResources($val));
+      });
+
+      $collection['page'] = [
+        'currentPage' => $vendors->currentPage(),
+        'lastPage' => $vendors->lastPage(),
+      ];
 
       return $this->dataResponse($collection);
 
@@ -62,27 +70,16 @@ class VendorController extends Controller
       $result = DB::transaction( function() use ($request) {
         
         $user = User::create([
-          'username' => UsernameGenerator::generate($request->vendor_name),
+          'name' => $request->vendor_name,
           'password' => Hash::make($request->vendor_password),
           'role'     => 'vendor'
         ]);
 
         $vendor = $user->vendor()->create([
-          'name' => $request->vendor_name,
-          'address' => $request->vendor_address,
+          'phone' => PhoneNumber::make($request->vendor_phone , 'ID')->formatInternational(),
+          'email' => $request->vendor_email,
         ]);
-
-        $vendor->contacts()->save( 
-          new Contact([ 
-            'type' => 'phone', 
-            'contact' => PhoneNumber::make($request->vendor_phone , 'ID')->formatInternational(),
-          ])
-        );
-
-        $vendor->timelines()->save(
-          new Timeline(StatusTimeline::VENDOR_REGISTER)
-        );
-
+        
         return $vendor;
 
       });

@@ -29,7 +29,7 @@ class VendorStoreRequest extends FormRequest
         return [
           'vendor_name' => 'required',
           'vendor_address' => 'nullable',
-          'vendor_phone'   => 'required|phone:ID|unique:contacts,contact',
+          'vendor_phone'   => 'required|phone:ID|unique:vendors,phone',
           'vendor_password' => 'required',
         ];
     }

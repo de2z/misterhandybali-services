@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
-    use HasFactory;
+    use HasFactory, customModelHelper;
 
     public $timestamps = false;
 

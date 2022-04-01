@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateServiceVendorsTable extends Migration
+class CreateServiceVendorTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,9 @@ class CreateServiceVendorsTable extends Migration
      */
     public function up()
     {
-        Schema::create('service_vendors', function (Blueprint $table) {
-            $table->foreignId('vendor_id')->constrained();
+        Schema::create('service_vendor', function (Blueprint $table) {
             $table->foreignId('service_id')->constrained();
+            $table->foreignId('vendor_id')->constrained();
             $table->primary(['vendor_id' , 'service_id']);
         });
     }
@@ -27,6 +27,6 @@ class CreateServiceVendorsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('service_vendors');
+        Schema::dropIfExists('service_vendor');
     }
 }
