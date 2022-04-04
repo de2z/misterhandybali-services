@@ -63,6 +63,9 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);
+    Route::get('chart', [ResourceController::class , 'chart']);
+    Route::get('new/job', [ResourceController::class , 'newjob']);
+    Route::get('job/timeline' , [ResourceController::class , 'timeline']);
   });
 
   Route::prefix('customer')->group(function() {
