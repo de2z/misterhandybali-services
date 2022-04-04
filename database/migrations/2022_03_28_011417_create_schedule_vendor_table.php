@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateScheduleVendorsTable extends Migration
+class CreateScheduleVendorTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateScheduleVendorsTable extends Migration
      */
     public function up()
     {
-        Schema::create('schedule_vendors', function (Blueprint $table) {
+        Schema::create('schedule_vendor', function (Blueprint $table) {
             $table->foreignId('vendor_id')->constrained();
             $table->foreignId('schedule_id')->constrained();
             $table->primary(['vendor_id' , 'schedule_id']);
@@ -27,6 +27,6 @@ class CreateScheduleVendorsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('schedule_vendors');
+        Schema::dropIfExists('schedule_vendor');
     }
 }
