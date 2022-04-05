@@ -9,14 +9,11 @@ use App\Http\Requests\VendorUpdateRequest;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
-use App\Models\Contact;
-use App\Models\Timeline;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use TaylorNetwork\UsernameGenerator\Facades\UsernameGenerator;
 use Propaganistas\LaravelPhone\PhoneNumber;
 
 class VendorController extends Controller
@@ -42,9 +39,16 @@ class VendorController extends Controller
 
     }
 
-    public function show ( Request $request , Vendor $vendor) {
+    public function show ( Vendor $vendor) {
 
-      $resource = ( new VendorResources($vendor) )->toArray($request);
+      $resource = [
+        'name' => $vendor->user->name,
+        'email' => $vendor->email,
+        'phone' => $vendor->phone,
+        'services' => collect($vendor->services)->map(function($service) {
+          return $service->id;
+        }),
+      ];
 
       return $this->dataResponse($resource);
 
@@ -54,8 +58,11 @@ class VendorController extends Controller
 
       $request->validated();
 
-      $vendor->name = $request->vendor_name;
-      $vendor->address = $request->vendor_address;
+      $vendor->user->name = $request->vendor_name;
+      $vendor->phone = PhoneNumber::make($request->vendor_phone , 'ID')->formatInternational();
+      $vendor->email = $request->vendor_email;
+
+      $vendor->services()->sync($request->vendor_services);
 
       $vendor->save();
 
@@ -87,6 +94,17 @@ class VendorController extends Controller
       });
       
       return $result ? $this->successResponse() : $this->errorResponse(null , 500);
+
+    }
+
+    public function status(Vendor $vendor) {
+
+      $vendor->is_active = !$vendor->is_active;
+      
+      $saved = $vendor->save();
+
+      return 
+        $saved ? $this->successResponse() : $this->errorResponse();
 
     }
 

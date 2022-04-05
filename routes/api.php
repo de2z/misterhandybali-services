@@ -75,11 +75,18 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   Route::prefix('vendor')->group(function () {
     Route::get('/' , [VendorController::class , 'index']);
     Route::post('/' , [VendorController::class , 'store']);
+    Route::get('{vendor}' , [VendorController::class , 'show']);
+    Route::put('{vendor}' , [VendorController::class , 'update']);
+    Route::put('{vendor}/status' , [VendorController::class, 'status']);
   });
 
   Route::prefix('service')->group(function() {
+    Route::post('/' , [ServiceController::class , 'store']);
     Route::get('all' , [ServiceController::class , 'all']);
     Route::get('tree' , [ServiceController::class , 'tree']);
+    Route::get('priceasoff' , [ServiceController::class , 'priceasoff']);
+    Route::get('{service}' , [ServiceController::class, 'show']);
+    Route::put('{service}' , [ServiceController::class, 'update']);
   });
 
 });

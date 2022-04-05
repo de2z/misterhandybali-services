@@ -63,11 +63,11 @@ class ServiceController extends Controller
         $request->validated();
 
         $create = Service::create([
-            'service' => $request->layanan_name, 
-            'parent_id' => $request->layanan_kategori, 
-            'price_as_off' => $request->layanan_harga_dihitung, 
-            'price' => $request->layanan_harga, 
-            'description' => $request->layanan_keterangan,
+            'service' => $request->jasa_name, 
+            'category_id' => $request->jasa_kategori, 
+            'price_as_off' => $request->jasa_harga_dihitung, 
+            'price' => $request->jasa_harga, 
+            'description' => $request->jasa_keterangan,
         ]);
         
         if( !$create ) {
@@ -80,8 +80,27 @@ class ServiceController extends Controller
 
     public function update (Request $request, Service $service) {
 
-        return $this
-            ->modelUpdateHasChanged( $service, $request);
+       $validated = validator($request->all() , [
+         'jasa_name' => 'required',
+       ]);
+
+       if( $validated->fails() ){
+         return $this->errorResponse('Input Failed' , 400);
+       }
+
+       $updated = $service->update([
+        'service' => $request->jasa_name, 
+        'category_id' => $request->jasa_kategori, 
+        'price_as_off' => $request->jasa_harga_dihitung, 
+        'price' => $request->jasa_harga, 
+        'description' => $request->jasa_keterangan,
+       ]);
+
+       if( !$updated ) {
+        return $this->errorResponse( 'Server Error !' , 500);
+    }
+
+    return $this->successResponse();
 
     }
 
@@ -126,7 +145,7 @@ class ServiceController extends Controller
         return $this->dataResponse($data);
     }
 
-    public function show(Service $service , Request $request) {
+    public function show(Request $request , Service $service) {
 
         $data = (new ServiceResource($service))->toArray($request);
 
