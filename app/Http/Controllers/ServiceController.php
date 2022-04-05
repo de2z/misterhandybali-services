@@ -139,7 +139,7 @@ class ServiceController extends Controller
         $query = $service
             ->searchable($request)
             ->orderSync()
-            ->where('parent_id' , null)
+            ->where('category_id' , null)
             ->get();
 
         $collection = [];  

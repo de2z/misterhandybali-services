@@ -80,6 +80,8 @@ class VendorController extends Controller
           'email' => $request->vendor_email,
         ]);
         
+        $vendor->services()->sync($request->vendor_services);
+        
         return $vendor;
 
       });

@@ -79,6 +79,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('service')->group(function() {
     Route::get('all' , [ServiceController::class , 'all']);
+    Route::get('tree' , [ServiceController::class , 'tree']);
   });
 
 });

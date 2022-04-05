@@ -31,6 +31,7 @@ class VendorStoreRequest extends FormRequest
           'vendor_address' => 'nullable',
           'vendor_phone'   => 'required|phone:ID|unique:vendors,phone',
           'vendor_password' => 'required',
+          'vendor_services' => 'nullable|array'
         ];
     }
 
