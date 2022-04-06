@@ -9,9 +9,12 @@ use App\Http\Controllers\Customer\ServiceController as CSServiceController;
 use App\Http\Controllers\Customer\TransactionController as CSTransactionController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
+use App\Http\Controllers\JobController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\VendorController;
 use Illuminate\Support\Facades\Route;
 
@@ -87,6 +90,18 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
     Route::get('priceasoff' , [ServiceController::class , 'priceasoff']);
     Route::get('{service}' , [ServiceController::class, 'show']);
     Route::put('{service}' , [ServiceController::class, 'update']);
+  });
+
+  Route::prefix('job')->group(function () {
+    Route::get('/', [JobController::class , 'index']);
+  });
+
+  Route::prefix('transaction')->group(function () {
+    Route::get('/' , [TransactionController::class , 'index']);
+  });
+
+  Route::prefix('report')->group(function() {
+    Route::get('/' , [ReportController::class , 'index']);
   });
 
 });

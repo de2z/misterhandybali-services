@@ -13,9 +13,33 @@ class JobController extends Controller
   use ControllerHelper,
       useResponse;
   
-  public function index (Request $request) {
+  public function index () {
 
-    return $this->dataResponse($this->getjobs($request));
+    $jobs = (new Job())->latest()->paginate(15);
+
+    $collection = [];
+
+    $collection['data'] = collect($jobs->items())->map(function ($job) {
+      return [
+        'code' => $job->code,
+        'deskripsi' => $job->description,
+        'customer'  => $job->customer->user->name,
+        'status'    => $job->timelines()->latest()->first()->status,
+        'created_at' => $job->created_at,
+        'updated_at' => $job->updated_at,
+        'services'      => collect($job->services)->map(function ($service) {
+          return $service->service;
+        }),
+      ];
+    });
+
+    $collection['page'] = [
+      'currentPage' => $jobs->currentPage(),
+      'lastPage' => $jobs->lastPage(),
+    ];
+    
+
+    return response()->json($collection);
 
   }
 
