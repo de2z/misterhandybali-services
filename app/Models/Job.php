@@ -34,4 +34,8 @@ class Job extends Model
       return $this->belongsTo(Customer::class);
     }
 
+    public function transaction() {
+        return $this->belongsTo(Transaction::class , 'job_code' , 'code');
+    }
+
 }

@@ -100,8 +100,9 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
     Route::get('/' , [TransactionController::class , 'index']);
   });
 
-  Route::prefix('report')->group(function() {
-    Route::get('/' , [ReportController::class , 'index']);
-  });
+  
+});
 
+Route::prefix('report')->group(function() {
+  Route::get('/' , [ReportController::class , 'index']);
 });
