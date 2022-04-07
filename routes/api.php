@@ -41,7 +41,7 @@ Route::get('test' , function () {
     Route::post('/login', CSLoginController::class);
 
     Route::middleware(['auth:sanctum' , 'role:customer'])->group(function() {
-      Route::get('/' , [CSProfileController::class , 'index']);
+      Route::get('/me' , [CSProfileController::class , 'index']);
       Route::get('service' , [CSServiceController::class , 'index']);
       Route::post('order' , [CSJobController::class , 'order']);
       Route::get('order' , [CSJobController::class , 'list']);
