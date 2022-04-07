@@ -13,4 +13,8 @@ class Transaction extends Model
     
     protected $fillable = ['transaction_date' , 'payment_proof' , 'amount' , 'job_code'];
 
+    public function job() {
+        return $this->belongsTo(Job::class , 'job_code' , 'code');
+    }
+
 }

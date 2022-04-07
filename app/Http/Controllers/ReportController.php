@@ -11,9 +11,22 @@ class ReportController extends Controller
 {
     public function index() {
 
-        $collection = DB::table('transactions')->select(DB::raw('count(id) as `data`'), DB::raw("DATE_FORMAT(transaction_date, '%m-%Y') new_date"),  DB::raw('YEAR(transaction_date) year, MONTH(transaction_date) month'))
-        ->groupby('year','month')
-        ->get();
+        $transaction = Transaction::select([
+            DB::raw("DATE_FORMAT(transaction_date , '%Y-%m') as month"),
+            DB::raw("COUNT(id) as total_transaction"),
+            DB::raw("COUNT(job.code)"),
+            DB::raw("jobs.* , transactions.*"),
+        ])
+        ->join("jobs" , "jobs.code" , "=" , "transactions.job_code")
+        ->groupBy("month")
+        ->latest('transaction_date')->paginate();
+
+        $collection['data'] = collect($transaction->items())->all();
+
+        $collection['page'] = [
+            'currentPage' => $transaction->currentPage(),
+            'lastPage' => $transaction->lastPage(),
+        ];
 
         return response()->json($collection);
 
