@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Customer;
 use App\Models\Job;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,8 +24,8 @@ class JobFactory extends Factory
     {
         return [
             'code' => $this->faker->uuid,
-            'description' => $this->faker->paragraph,
-            'customer_id' => 1,
+            'description' => $this->faker->sentence,
+            'customer_id' => Customer::inRandomOrder()->first()->id,
             'location' => json_encode([ 'latitude' => $this->faker->latitude , 'longitude' => $this->faker->longitude ]),
             'created_at' => $this->faker->dateTimeBetween('-2 year' , 'now'),
         ];

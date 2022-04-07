@@ -6,6 +6,7 @@ use App\Http\Config\ValidationMessage;
 use App\Models\Contact;
 use App\Models\User;
 use Exception;
+use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -13,6 +14,9 @@ use Illuminate\Contracts\Validation\Validator as Val;
 use Illuminate\Database\Eloquent\Model;
 use Propaganistas\LaravelPhone\PhoneNumber;
 use Illuminate\Database\QueryException;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 
 trait ControllerHelper {
@@ -153,5 +157,35 @@ trait ControllerHelper {
     ]);
 
   }
+
+  public function paginate(Collection $collection , $pageSize) {
+
+    $page = Paginator::resolveCurrentPage('page');
+
+    $total = $collection->count();
+
+    return self::paginator($collection->forPage($page , $pageSize) , $total, $pageSize, $page , [
+      'path' => Paginator::resolveCurrentPage(),
+      'pageName' => 'page',
+    ]);
+
+  }
+
+  /**
+     * Create a new length-aware paginator instance.
+     *
+     * @param  \Illuminate\Support\Collection  $items
+     * @param  int  $total
+     * @param  int  $perPage
+     * @param  int  $currentPage
+     * @param  array  $options
+     * @return \Illuminate\Pagination\LengthAwarePaginator
+     */
+    protected static function paginator($items, $total, $perPage, $currentPage, $options)
+    {
+        return Container::getInstance()->makeWith(LengthAwarePaginator::class, compact(
+            'items', 'total', 'perPage', 'currentPage', 'options'
+        ));
+    }
   
 }

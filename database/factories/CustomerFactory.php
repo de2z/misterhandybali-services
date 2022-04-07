@@ -12,7 +12,7 @@ class CustomerFactory extends Factory
      *
      * @var string
      */
-    protected $model = ModelCustomer::class;
+    protected $model = User::class;
 
     /**
      * Define the model's default state.
@@ -23,7 +23,9 @@ class CustomerFactory extends Factory
     {
         return [
             'name'  => $this->faker->name,
-            'address' => $this->faker->address,
+            'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+            'role'  => 'customer',
+            'username' => $this->faker->userName(),
         ];
     }
 }

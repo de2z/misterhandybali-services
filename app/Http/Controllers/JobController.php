@@ -24,7 +24,7 @@ class JobController extends Controller
         'code' => $job->code,
         'deskripsi' => $job->description,
         'customer'  => $job->customer->user->name,
-        'status'    => $job->timelines()->latest()->first()->status,
+        'status'    => $job->timelines()->first()->status,
         'created_at' => $job->created_at,
         'updated_at' => $job->updated_at,
         'services'      => collect($job->services)->map(function ($service) {
