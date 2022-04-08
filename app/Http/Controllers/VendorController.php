@@ -143,4 +143,23 @@ class VendorController extends Controller
 
     }
 
+    public function avaliable() {
+
+      $vendors = Vendor::where(function ($query) {
+        $query->where('is_active' , 1)->where(function ($query) {
+          $query->whereDoesntHave('schedules')->orWhereHas('schedules' , function ($query) {
+            $query->where('is_finished' , 1);
+          });
+        });
+      })->get()->map(function ($item) {
+        return [
+          'id' => $item->id,
+          'name' => $item->user->name,
+        ];
+      });
+
+      return response()->json($vendors);
+
+    }
+
 }

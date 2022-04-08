@@ -21,4 +21,9 @@ class Vendor extends Model
         return $this->belongsToMany(Service::class);
     }
 
+    public function schedules() {
+      return $this->belongsToMany(Schedule::class);
+    }
+    
+
 }

@@ -41,7 +41,8 @@ class ScheduleController extends Controller
         'job_code'    => 'required|exists:jobs,job_code',
         'start'       => 'required|date',
         'end'         => 'nullable|date',
-        'description' => 'nullable'
+        'description' => 'nullable',
+        'vendors'     => 'required',
       ]
     ]);
 

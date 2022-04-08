@@ -16,6 +16,7 @@ class CreateScheduleVendorTable extends Migration
         Schema::create('schedule_vendor', function (Blueprint $table) {
             $table->foreignId('vendor_id')->constrained();
             $table->foreignId('schedule_id')->constrained();
+            $table->boolean('is_finished')->default(0);
             $table->primary(['vendor_id' , 'schedule_id']);
         });
     }

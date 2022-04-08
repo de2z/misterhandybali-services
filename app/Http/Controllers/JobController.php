@@ -43,6 +43,18 @@ class JobController extends Controller
 
   }
 
+  public function show(Job $job) {
+    return response()->json(
+      [
+        'customer' => $job->customer->user->name,
+        'description' => $job->description,
+        'services'  => collect($job->services)->map(function ($service) {
+          return $service->service;
+        })
+      ]
+    );
+  }
+
   public function store(Request $request) {
 
     $valid = $this->validationRequest($request , [

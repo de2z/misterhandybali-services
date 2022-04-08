@@ -14,6 +14,10 @@ class Job extends Model
 
     protected $fillable = ['code' , 'description' , 'customer_id' , 'location'];
 
+    public function getRouteKeyName(){
+        return 'code';
+    }
+
     public static function boot() {
         parent::boot();
         self::creating(function ($model) {

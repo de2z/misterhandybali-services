@@ -78,6 +78,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   Route::prefix('vendor')->group(function () {
     Route::get('/' , [VendorController::class , 'index']);
     Route::post('/' , [VendorController::class , 'store']);
+    Route::get('avalible' , [VendorController::class , 'avaliable']);
     Route::get('{vendor}' , [VendorController::class , 'show']);
     Route::put('{vendor}' , [VendorController::class , 'update']);
     Route::put('{vendor}/status' , [VendorController::class, 'status']);
@@ -94,15 +95,16 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('job')->group(function () {
     Route::get('/', [JobController::class , 'index']);
+    Route::geT('{job}' , [JobController::class , 'show']);
   });
 
   Route::prefix('transaction')->group(function () {
     Route::get('/' , [TransactionController::class , 'index']);
   });
 
+  Route::prefix('report')->group(function() {
+    Route::get('/' , [ReportController::class , 'index']);
+  });
   
 });
 
-Route::prefix('report')->group(function() {
-  Route::get('/' , [ReportController::class , 'index']);
-});
