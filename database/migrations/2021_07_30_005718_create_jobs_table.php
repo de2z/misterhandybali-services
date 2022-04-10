@@ -18,6 +18,7 @@ class CreateJobsTable extends Migration
             $table->text('description')->nullable();
             $table->foreignId('customer_id')->constrained();
             $table->json('location');
+            $table->text('cancel_denied')->nullable();
             $table->timestamps();
         });
     }

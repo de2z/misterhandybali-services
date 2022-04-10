@@ -8,6 +8,8 @@ use App\Http\Requests\JobOrderRequest;
 use App\Http\Traits\useResponse;
 use Illuminate\Support\Facades\DB;
 use App\Models\Job;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class JobController extends Controller
 {
@@ -21,12 +23,12 @@ class JobController extends Controller
         $result = DB::transaction(function () use ($request) {
 
             $job = Job::create([
-              'description' => $request->description,
-              'customer_id' => $request->user()->customer->id,
-              'location'    => $request->location,
+              'description' => $request->order_description,
+              'customer_id' => $request->order_customer,
+              'location'    => json_encode($request->order_location),
             ]);
             
-            $job->services()->sync($request->services);
+            $job->services()->attach($request->order_services);
             
             $job->timelines()->attach(1);
 
@@ -48,20 +50,29 @@ class JobController extends Controller
 
     }
 
-    public function list() {
+    public function list(Request $request) {
       
-      $jobs = (new Job())->latest()->paginate(15);
+      $jobs = (new Job())->where('customer_id' , $request->user()->customer->id )->latest()->paginate(15);
 
       $collection = [];
 
       $collection['data'] = collect($jobs->items())->map(function ($job) {
+        
         return [
           'code' => $job->code,
           'deskripsi' => $job->description,
           'status'    => $job->timelines()->latest()->first()->status,
+          'lokasi'    => $job->location,
           'created_at' => $job->created_at,
           'updated_at' => $job->updated_at,
-          'services'      => collect($job->services)->map(function ($service) {
+          'schedule'   => $job->schedule ? [ 
+            'tanggal' => $job->schedule->start, 
+            'deskripsi' => $job->schedule->description,
+            'vendors' => collect($job->schedule()->first()->vendors)->map(function ($vendor) {
+              return $vendor->user->name;
+            })
+          ] : null,
+          'services'   => collect($job->services)->map(function ($service) {
             return [
               'service' => $service->service,
               'harga'   => $service->price,
@@ -80,6 +91,43 @@ class JobController extends Controller
 
       return response()->json($collection);
 
+    }
+
+    public function verification(Job $job) {
+      $job->where('code' , $job->code)->first()->schedule()->update([
+        'end' => (Carbon::now())->format('Y-m-d')
+      ]);
+  
+      $job->timelines()->attach(6);
+  
+      return response()->json('success !');
+    }
+
+    public function cancel(Job $job, Request $request) {
+      $job->where('code' , $job->code)->update([
+        'cancel_denied' => $request->cancel_description
+      ]);
+  
+      $job->timelines()->attach(2);
+  
+      return response()->json('success !');
+    }
+
+    public function pay(Job $job, Request $request) {
+      $job->where('code' , $job->code)->transaction()->update([
+        'transaction_date' => (Carbon::now())->format('Y-m-d'),
+        'payment_proof' => $request->payment_proof,
+        'amount'        => $request->payment_amount,
+      ]);
+  
+      $job->timelines()->attach(4);
+  
+      return response()->json('success !');
+    }
+
+    public function progress(Job $job) {
+      $job->timelines()->attach(5);
+      return response()->json('success !');
     }
 
 }

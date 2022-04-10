@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ScheduleStoreRequest;
 use App\Http\Resources\ScheduleCollection;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
+use App\Models\Job;
 use App\Models\Schedule;
 use App\Models\Staff;
 use App\Models\StaffSchedule;
@@ -34,25 +36,30 @@ class ScheduleController extends Controller
 
   }
 
-  public function store(Request $request) {
+  public function store(ScheduleStoreRequest $request) {
 
-    $valid = $this->validationRequest($request , [
-      [
-        'job_code'    => 'required|exists:jobs,job_code',
-        'start'       => 'required|date',
-        'end'         => 'nullable|date',
-        'description' => 'nullable',
-        'vendors'     => 'required',
-      ]
-    ]);
+    $request->validated();
 
-    if( $valid->fails() ) return $this->errorResponse('Validation error !' , 400);
+    $result = DB::transaction(function () use ($request) {
 
-    $created = Schedule::
-      create($request->all());
+      $job = Job::where( 'code' , $request->schedule_for)->first();
 
-    return $created ? 
-        $this->successResponse('Create Succesfully' , 202) :
+      $job->timelines()->attach(3);
+
+      $schedule = Schedule::create([
+        'start' => $request->schedule_start_date,
+        'description' => $request->schedule_description,
+        'job_code' => $request->schedule_for,
+      ]);
+
+      $schedule->vendors()->attach($request->schedule_vendors);
+
+      return $schedule;
+
+    });
+
+    return $result ? 
+        $this->successResponse('success' , 200) :
         $this->errorResponse('Failed Create' , 500);
   }
 

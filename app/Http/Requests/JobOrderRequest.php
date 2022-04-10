@@ -25,11 +25,11 @@ class JobOrderRequest extends FormRequest
     public function rules()
     {
         return [
-            'description' => 'nullable',
-            'services'  => 'required|array',
-            'services.*'=> 'exists:services,id',
-            'customer_id' => 'exists:customers,id',
-            'location'    => 'required',
+            'order_description' => 'nullable',
+            'order_services'  => 'required',
+            'order_services.*'=> 'exists:services,id',
+            'order_customer' => 'exists:customers,id',
+            'order_location'    => 'required',
         ];
     }
 

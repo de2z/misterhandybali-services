@@ -19,6 +19,7 @@ class ProfileController extends Controller
 
     private function collection($resource) {
         return [
+            'id' => $resource->customer->id,
             'nama' => $resource->name,
             'email' => $resource->customer->email,
             'ponsel' => $resource->customer->phone,

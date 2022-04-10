@@ -12,7 +12,7 @@ class Job extends Model
 
     public $incrementing = false;
 
-    protected $fillable = ['code' , 'description' , 'customer_id' , 'location'];
+    protected $fillable = ['code' , 'description' , 'customer_id' , 'location', 'cancel_denied'];
 
     public function getRouteKeyName(){
         return 'code';
@@ -24,7 +24,7 @@ class Job extends Model
             $model->code = Str::uuid()->toString();
         });
     }    
-
+    
     public function services() {
         return $this->belongsToMany(Service::class, 'job_service' , 'job_code' , 'service_id' , 'code');
     }
@@ -39,7 +39,11 @@ class Job extends Model
     }
 
     public function transaction() {
-        return $this->belongsTo(Transaction::class , 'job_code' , 'code');
+        return $this->hasOne(Transaction::class , 'job_code' , 'code');
+    }
+    
+    public function schedule() {
+      return $this->hasOne(Schedule::class , 'job_code' , 'code');
     }
 
 }

@@ -10,8 +10,10 @@ use App\Http\Controllers\Customer\TransactionController as CSTransactionControll
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
+use App\Http\Controllers\MapController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\TransactionController;
@@ -47,6 +49,13 @@ Route::get('test' , function () {
       Route::get('order' , [CSJobController::class , 'list']);
       Route::get('transaction' , [CSTransactionController::class , 'list']);
       Route::post('upload/transaction/{job}' , [CSTransactionController::class , 'uploadproof']);
+      
+      Route::prefix('job')->group(function () {
+        Route::post('{job}/cancel' , [CSJobController::class , "cancel"]);
+        Route::post('{job}/verification' , [CSJobController::class , "verification"]);
+        Route::post('{job}/progress', [CSJobController::class , 'progress']);
+      });
+
     });
 
   });
@@ -95,7 +104,10 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('job')->group(function () {
     Route::get('/', [JobController::class , 'index']);
-    Route::geT('{job}' , [JobController::class , 'show']);
+    Route::get('{job}' , [JobController::class , 'show']);
+    Route::post('{job}/cancel' , [JobController::class, 'cancel']);
+    Route::post('{job}/verification' , [JobController::class , 'verification']);
+    Route::post('{job}/progress' , [JobController::class , 'progress']);
   });
 
   Route::prefix('transaction')->group(function () {
@@ -104,6 +116,10 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('report')->group(function() {
     Route::get('/' , [ReportController::class , 'index']);
+  });
+
+  Route::prefix('schedule')->group(function () {
+    Route::post('/' , [ScheduleController::class , 'store']);
   });
   
 });

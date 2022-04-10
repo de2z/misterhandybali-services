@@ -108,10 +108,35 @@ class JobController extends Controller
 
   }
 
+  public function cancel(Job $job, Request $request) {
+
+    $job->where('code' , $job->code)->update([
+      'cancel_denied' => $request->cancel_description
+    ]);
+
+    $job->timelines()->attach(2);
+
+    return response()->json('success !');
+
+  }
+
   public function verification(Job $job) {
 
-    
+    $job->where('code' , $job->code)->first()->schedule()->update([
+      'end' => (Carbon::now())->format('Y-m-d')
+    ]);
 
+    $job->timelines()->attach(6);
+
+    return response()->json('success !');
+
+  }
+
+  public function progress(Job $job) {
+
+    $job->timelines()->attach(5);
+
+    return response()->json('success !');
   }
 
   private function getjobs( Request $request ) {

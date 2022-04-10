@@ -9,9 +9,11 @@ use App\Http\Requests\VendorUpdateRequest;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
+use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Propaganistas\LaravelPhone\PhoneNumber;
@@ -145,20 +147,25 @@ class VendorController extends Controller
 
     public function avaliable() {
 
-      $vendors = Vendor::where(function ($query) {
-        $query->where('is_active' , 1)->where(function ($query) {
-          $query->whereDoesntHave('schedules')->orWhereHas('schedules' , function ($query) {
-            $query->where('is_finished' , 1);
+      $vendorNotAvalible = Schedule::with('vendors')
+        ->whereDoesntHave('vendors')
+        ->orWhereNull('end')
+        ->get()->map(function ($vendor) {
+          return collect($vendor->vendors)->map(function($vendor) {
+            return $vendor->id;
           });
         });
-      })->get()->map(function ($item) {
+
+      $vendorNotAvalible = array_values(collect(Arr::flatten($vendorNotAvalible))->unique()->toArray());
+      
+      $vendorsAvalible = Vendor::whereNotIn( 'id' , $vendorNotAvalible )->get()->map(function ($vendor) {
         return [
-          'id' => $item->id,
-          'name' => $item->user->name,
+          'id' => $vendor->id,
+          'name' => $vendor->user->name,
         ];
       });
 
-      return response()->json($vendors);
+      return response()->json($vendorsAvalible);
 
     }
 

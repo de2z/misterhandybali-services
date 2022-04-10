@@ -25,7 +25,7 @@ class UploadTransactionProofRequest extends FormRequest
     public function rules()
     {
         return [
-            'amount' => 'required|numeric',
+            'payment_amount' => 'required|numeric',
             'proof'  => 'required|file|mimes:jpg,jpeg,png'
         ];
     }
