@@ -24,6 +24,7 @@ class ProfileController extends Controller
             'email' => $resource->customer->email,
             'ponsel' => $resource->customer->phone,
             'order_pekerjaan' => $resource->customer->jobs()->count(),
+            'profile_path' => $resource->customer->profile_path,
             'order_selesai' => 0,
             'total_transaksi' => 0,
         ];

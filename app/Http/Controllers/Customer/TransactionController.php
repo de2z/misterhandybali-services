@@ -12,23 +12,24 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TransactionController extends Controller
 {
     use useResponse;
 
     public function uploadproof(UploadTransactionProofRequest $request, Job $job) {
-        return response()->json($request->file('proof')->getFilename());
-        $request->validate();
+        
+        $request->validated();
 
         $file = $request->file("proof");
-        $path = $file->storeAs('payement_proof' , Carbon::now()->format('hiMYd').'_'.'payment_proof.'.$file->getClientOriginalExtension());
+        $path = $file->storeAs('public/payment' , Carbon::now()->format('himYd').'_'.'proof.'.$file->getClientOriginalExtension());
 
         try {
 
           $job->transaction()->first()->update([
-            'payment_proof' => $path,
-            'transaction_date' => Carbon::now()->format('Y-m-d'),
+            'payment_proof' => Str::replace('public' , 'storage' , $path),
+            'transaction_date' => Carbon::now()->format('Y-m-d h:i:s'),
             'amount' => $request->payment_amount,
           ]);
 
