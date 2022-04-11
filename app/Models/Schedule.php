@@ -16,4 +16,9 @@ class Schedule extends Model
     public function vendors() {
       return $this->belongsToMany(Vendor::class);
     }
+
+    public function job() {
+      return $this->belongsTo(Job::class , 'job_code' , 'code');
+    }
+
 }

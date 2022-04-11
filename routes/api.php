@@ -1,16 +1,18 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Vendor\LoginController as VLoginController;
 use App\Http\Controllers\Customer\JobController as CSJobController;
 use App\Http\Controllers\Customer\LoginController as CSLoginController;
 use App\Http\Controllers\Customer\ProfileController as CSProfileController;
+use App\Http\Controllers\Vendor\ProfileController as VProfileController;
+use App\Http\Controllers\Vendor\JobController as VJobController;
 use App\Http\Controllers\Customer\RegisterController;
 use App\Http\Controllers\Customer\ServiceController as CSServiceController;
 use App\Http\Controllers\Customer\TransactionController as CSTransactionController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\GlobalController;
 use App\Http\Controllers\JobController;
-use App\Http\Controllers\MapController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\ScheduleController;
@@ -60,8 +62,18 @@ Route::get('test' , function () {
 
   });
 
+  // Vendor
 
-  Route::delete('/logout' , [TokenController::class , 'revoke']);
+  Route::prefix('vendor')->group(function () {
+    Route::post('/login', VLoginController::class);
+    Route::middleware(['auth:sanctum' , 'role:vendor'])->group(function() {
+      Route::get('/me' , [VProfileController::class , 'index']);
+      Route::get('job' , [VJobController::class , 'list']);
+    });
+  });
+
+
+  Route::delete('/logout' , [TokenController::class , 'revoke'])->middleware('auth:sanctum');
 
     
 
