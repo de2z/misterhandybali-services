@@ -27,4 +27,14 @@ class JobController extends Controller
       return response()->json($job);
 
     }
+
+    public function verification(Job $job) {
+      $job->where('code' , $job->code)->first()->schedule()->update([
+        'end' => (Carbon::now())->format('Y-m-d')
+      ]);
+  
+      $job->timelines()->attach(6);
+  
+      return response()->json('success !');
+    }
 }
