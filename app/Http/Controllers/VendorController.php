@@ -29,7 +29,14 @@ class VendorController extends Controller
       $vendors = User::where('role' , 'vendor')->with('vendor')->paginate();
       
       $collection['data'] = collect($vendors->items())->map(function($val) {
-        return (new VendorResources($val));
+        return [
+          'name' => $val->name,
+          'service' => isset($val->vendor->services) ?  
+            collect($val->vendor->services)->map(function ($service) {
+              return $service->service;
+            })
+          : [],
+        ];
       });
 
       $collection['page'] = [
