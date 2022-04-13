@@ -69,15 +69,15 @@ class ResourceController extends Controller
 
     public function timeline() {
         
-        $collection = collect(
-            DB::table('job_status')
+        $timelines = DB::table('job_status')
             ->select(DB::raw('users.name, users.id, customers.id , job_status.*, statuses.id, statuses.description as status_description, statuses.status, jobs.code, jobs.customer_id'))
             ->join('statuses', 'statuses.id', '=', 'job_status.status_id')
             ->join('jobs', 'jobs.code', '=', 'job_status.job_code')
             ->join('customers', 'customers.id', '=', 'jobs.customer_id')
             ->join('users', 'users.id', '=', 'customers.user_id')
-            ->get()
-        )
+            ->paginate(10);
+
+        $collection['data'] = collect($timelines->items())
         ->map(function ($item) {
             return [
                 'customer' => $item->name,
@@ -96,6 +96,11 @@ class ResourceController extends Controller
         })->sortBy([
             ['created_at' , 'desc']
         ])->all();
+        
+        $collection['page'] = [
+            'currentPage' => $timelines->currentPage(),
+            'lastPage' => $timelines->lastPage(),
+        ];
 
         return response()->json( $collection );
 

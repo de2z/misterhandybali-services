@@ -9,6 +9,7 @@ use App\Http\Requests\VendorUpdateRequest;
 use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
+use App\Models\Job;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Vendor;
@@ -152,7 +153,11 @@ class VendorController extends Controller
 
     }
 
-    public function avaliable() {
+    public function avaliable(Job $job) {
+      
+      $serviceIds = collect($job->services)->map(function ($service) {
+        return $service->id;
+      })->toArray();
 
       $vendorNotAvalible = Schedule::with('vendors')
         ->whereDoesntHave('vendors')
@@ -164,8 +169,10 @@ class VendorController extends Controller
         });
 
       $vendorNotAvalible = array_values(collect(Arr::flatten($vendorNotAvalible))->unique()->toArray());
-      
-      $vendorsAvalible = Vendor::whereNotIn( 'id' , $vendorNotAvalible )->get()->map(function ($vendor) {
+
+      $vendorsAvalible = Vendor::whereNotIn( 'id' , $vendorNotAvalible )->whereHas('services' , (function ($service) use ($serviceIds) {
+        $service->whereIn('id' , $serviceIds);
+      }))->get()->map(function ($vendor) {
         return [
           'id' => $vendor->id,
           'name' => $vendor->user->name,

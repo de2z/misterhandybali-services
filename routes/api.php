@@ -100,7 +100,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   Route::prefix('vendor')->group(function () {
     Route::get('/' , [VendorController::class , 'index']);
     Route::post('/' , [VendorController::class , 'store']);
-    Route::get('avalible' , [VendorController::class , 'avaliable']);
+    Route::get('avalible/{job}' , [VendorController::class , 'avaliable']);
     Route::get('{vendor}' , [VendorController::class , 'show']);
     Route::put('{vendor}' , [VendorController::class , 'update']);
     Route::put('{vendor}/status' , [VendorController::class, 'status']);
