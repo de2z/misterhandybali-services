@@ -43,7 +43,26 @@ class JobController extends Controller
               'code'        => $result->code,
               'status'      => $result->timelines()->first()->status,
             ]));
-            return $this->successResponse();
+            return $this->dataResponse(
+
+              [
+                'code' => $result->code,
+                'deskripsi' => $result->description,
+                'status'    => $result->timelines()->latest()->first()->status,
+                'lokasi'    => $result->location,
+                'created_at' => $result->created_at,
+                'updated_at' => $result->updated_at,
+                'schedule'   => null,
+                'services'   => collect($result->services)->map(function ($service) {
+                  return [
+                    'service' => $service->service,
+                    'harga'   => $service->price,
+                    'satuan'  => $service->price_as_off
+                  ];
+                }),
+              ]
+
+            );
         }
 
         return $this->errorResponse(null , 500);
