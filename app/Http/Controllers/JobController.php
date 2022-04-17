@@ -7,6 +7,7 @@ use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Job;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class JobController extends Controller
 {
@@ -48,9 +49,11 @@ class JobController extends Controller
       [
         'customer' => $job->customer->user->name,
         'description' => $job->description,
+        'location' => $job->location,
         'services'  => collect($job->services)->map(function ($service) {
-          return $service->service;
-        })
+          return [ 'service' => $service->service , 'id' => $service->id, 'satuan' => $service->price_as_off, 'harga' => $service->price];
+        }),
+        'hasPayment' => $job->transaction ?? null,
       ]
     );
   }
@@ -121,21 +124,30 @@ class JobController extends Controller
   }
 
   public function verification(Job $job) {
-
+    
     $job->where('code' , $job->code)->first()->schedule()->update([
       'end' => (Carbon::now())->format('Y-m-d')
     ]);
 
-    $job->timelines()->attach(6);
-
+    $job->timelines()->attach(7);
     return response()->json('success !');
-
   }
 
   public function progress(Job $job) {
 
     $job->timelines()->attach(5);
 
+    return response()->json('success !');
+  }
+
+  public function payment(Job $job, Request $request) {
+    $job->timelines()->attach(4 , [ 'description' => $request->description ]);
+
+    return response()->json('success !');
+  }
+
+  public function paymentverification(Job $job) {
+    $job->timelines()->attach(6);
     return response()->json('success !');
   }
 

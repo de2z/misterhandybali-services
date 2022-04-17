@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Http\Controllers\Controller;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class JobController extends Controller
 {
@@ -33,7 +34,7 @@ class JobController extends Controller
         'end' => (Carbon::now())->format('Y-m-d')
       ]);
   
-      $job->timelines()->attach(6);
+      $job->timelines()->attach(7);
   
       return response()->json('success !');
     }

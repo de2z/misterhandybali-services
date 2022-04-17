@@ -27,11 +27,13 @@ class VendorController extends Controller
     
     public function index () {
       
-      $vendors = User::where('role' , 'vendor')->with('vendor')->paginate();
+      $vendors = User::where('role' , 'vendor')->whereHas('vendor')->latest()->paginate();
       
       $collection['data'] = collect($vendors->items())->map(function($val) {
         return [
+          'id' => $val->vendor->id,
           'name' => $val->name,
+          'aktif' => $val->vendor->is_active,
           'service' => isset($val->vendor->services) ?  
             collect($val->vendor->services)->map(function ($service) {
               return $service->service;
@@ -52,6 +54,7 @@ class VendorController extends Controller
     public function show ( Vendor $vendor) {
 
       $resource = [
+        'id' => $vendor->id,
         'name' => $vendor->user->name,
         'email' => $vendor->email,
         'phone' => $vendor->phone,
@@ -109,7 +112,7 @@ class VendorController extends Controller
 
     public function status(Vendor $vendor) {
 
-      $vendor->is_active = !$vendor->is_active;
+      $vendor->is_active = $vendor->is_active ? 0 : 1;
       
       $saved = $vendor->save();
 

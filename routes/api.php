@@ -51,6 +51,7 @@ Route::get('test' , function () {
       Route::get('order' , [CSJobController::class , 'list']);
       Route::get('transaction' , [CSTransactionController::class , 'list']);
       Route::post('upload/transaction/{job}' , [CSTransactionController::class , 'uploadproof']);
+      Route::get('transaction/{job}' , [CSTransactionController::class , 'show']);
       
       Route::prefix('job')->group(function () {
         Route::post('{job}/cancel' , [CSJobController::class , "cancel"]);
@@ -89,7 +90,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);
     Route::get('chart', [ResourceController::class , 'chart']);
-    Route::get('new/job', [ResourceController::class , 'newjob']);
+    Route::get('job', [ResourceController::class , 'job']);
     Route::get('job/timeline' , [ResourceController::class , 'timeline']);
   });
 
@@ -121,6 +122,8 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
     Route::post('{job}/cancel' , [JobController::class, 'cancel']);
     Route::post('{job}/verification' , [JobController::class , 'verification']);
     Route::post('{job}/progress' , [JobController::class , 'progress']);
+    Route::post('{job}/payment' , [JobController::class , 'payment']);
+    Route::post('{job}/payment/verification' , [JobController::class , 'paymentverification']);
   });
 
   Route::prefix('transaction')->group(function () {

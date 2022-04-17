@@ -31,7 +31,7 @@ class Job extends Model
 
     public function timelines() {
       return $this->belongsToMany(Status::class,  'job_status' , 'job_code' , 'status_id' , 'code')
-        ->orderByPivot('status_id' , 'DESC')->withTimestamps();
+        ->orderByPivot('created_at' , 'DESC')->withTimestamps()->withPivot('description');
     }
 
     public function customer() {

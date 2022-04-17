@@ -82,6 +82,7 @@ class JobController extends Controller
           'deskripsi' => $job->description,
           'status'    => $job->timelines()->latest()->first()->status,
           'lokasi'    => $job->location,
+          'cancel_description' => $job->cancel_denied,
           'created_at' => $job->created_at,
           'updated_at' => $job->updated_at,
           'schedule'   => $job->schedule ? [ 
@@ -117,7 +118,7 @@ class JobController extends Controller
         'end' => (Carbon::now())->format('Y-m-d')
       ]);
   
-      $job->timelines()->attach(6);
+      $job->timelines()->attach(7);
   
       return response()->json('success !');
     }

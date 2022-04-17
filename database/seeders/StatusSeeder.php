@@ -45,6 +45,10 @@ class StatusSeeder extends Seeder
                 'status' => 'done',
                 'description' => 'Job is done',
             ],
+            [
+              'status' => 'verification',
+              'description' => 'Job is proses is done',
+          ],
 
         ];    
     }

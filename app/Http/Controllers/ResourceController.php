@@ -40,7 +40,11 @@ class ResourceController extends Controller
                     $transactions = 
                         Transaction::whereYear('transaction_date' , $year)->orderBy('transaction_date' , 'ASC')->get();
 
-                    $transactioncollect = collect($transactions)->groupBy(function($transaction){
+                    $transactioncollect = collect($transactions)
+                    ->filter(function ($transaction) {
+                      return $transaction->job->timelines()->first()->status === 'done';
+                    })
+                    ->groupBy(function($transaction){
                         return Carbon::createFromFormat('Y-m-d H:i:s' , $transaction->transaction_date)->format('M');
                     })->map(function($transaction) {
                         return count($transaction);
@@ -59,42 +63,46 @@ class ResourceController extends Controller
 
     }
 
-    public function newjob(Request $request) {
+    public function job(Request $request) {
 
-        return response()->json(
-            $request->user()->unreadNotifications
-        );
+        $newJobsNotif = Job::latest()->get()
+          ->map(function ($job) {
+          return [
+            'customer' => $job->customer->user->name,
+            'description' => $job->description,
+            'code' => $job->code,
+            'location' => $job->location,
+            'updated_at' => $job->timelines()->latest()->first()->pivot->created_at,
+            'status' => $job->timelines()->latest()->first()->status,
+            'hasPayment' => $job->transaction ?? null,
+          ];
+       })->filter(function ($job) use ($request)  {
+         return $job['status'] === $request->job;
+       });
+
+       if ( $request->has('take') && $request->take !== null && is_integer($request->take) ) {
+         $newJobsNotif = $newJobsNotif->take($request->take);
+       }
+
+        return response()->json($newJobsNotif->values()->all());
 
     }
 
     public function timeline() {
         
-        $timelines = DB::table('job_status')
-            ->select(DB::raw('users.name, users.id, customers.id , job_status.*, statuses.id, statuses.description as status_description, statuses.status, jobs.code, jobs.customer_id'))
-            ->join('statuses', 'statuses.id', '=', 'job_status.status_id')
-            ->join('jobs', 'jobs.code', '=', 'job_status.job_code')
-            ->join('customers', 'customers.id', '=', 'jobs.customer_id')
-            ->join('users', 'users.id', '=', 'customers.user_id')
-            ->paginate(10);
+        $timelines = Job::paginate();
 
         $collection['data'] = collect($timelines->items())
         ->map(function ($item) {
             return [
-                'customer' => $item->name,
-                'status'   => $item->status,
-                'code'     => $item->job_code,
-                'description' => $item->status_description,
-                'created_at' => $item->created_at,
-                'services'   => collect(
-                    DB::table('job_service')->where('job_code' , $item->job_code)
-                    ->join('services' , 'services.id' , '=' , 'job_service.service_id')
-                    ->get()
-                )->map(function ($service) {
-                    return $service->service;
-                })
+              'code' => $item->code,
+              'services' => collect($item->services)->map(function ($service) { return $service->service; }),
+              'customer' => $item->customer->user->name,
+              'status' => $item->timelines()->first()->status,
+              'updated_at' =>  $item->timelines()->latest()->first()->pivot->created_at
             ];
         })->sortBy([
-            ['created_at' , 'desc']
+            ['updated_at' , 'desc']
         ])->all();
         
         $collection['page'] = [

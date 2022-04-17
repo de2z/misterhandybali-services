@@ -27,13 +27,15 @@ class TransactionController extends Controller
 
         try {
 
-          $job->transaction()->first()->update([
-            'payment_proof' => Str::replace('public' , 'storage' , $path),
-            'transaction_date' => Carbon::now()->format('Y-m-d h:i:s'),
-            'amount' => $request->payment_amount,
-          ]);
-
-          $job->timelines()->attach(6);
+          $job->transaction()->updateOrCreate(
+            [ 'job_code' => $job->code ],
+            [
+              'payment_proof' => Str::replace('public' , 'storage' , $path),
+              'transaction_date' => Carbon::now()->format('Y-m-d h:i:s'),
+              'amount' => $request->payment_amount,
+              'description' => $request->description,
+            ]
+          );
 
           return $this->successResponse();
 
@@ -58,6 +60,7 @@ class TransactionController extends Controller
           'proof' => $item->payment_proof,
           'amount' => $item->amount,
           'deskripsi' => $item->job->description,
+          'is_valid' => $item->job->timelines()->first()->status === "done" ? true: false
         ];
       });
 
@@ -69,6 +72,28 @@ class TransactionController extends Controller
       ];
 
       return response()->json($collection);
+
+    }
+
+    public function show(Job $job) {
+      
+      $transaction = [
+        'code' => $job->code,
+        'service' => collect($job->services)->map(function ($service, $index) use ($job) {          
+          $priceTimes = (array) json_decode($job->timelines()->first()->pivot->description);
+          $priceTimes = (array) $priceTimes[0];
+          $priceTimes = (int) $priceTimes[$service->id];
+          
+          return [
+            'service' => $service->service,
+            'times' => $priceTimes,
+            'price' => $service->price,
+            'satuan' => $service->price_as_off,
+          ];
+        }),
+      ];
+
+      return response()->json($transaction);
 
     }
 

@@ -26,7 +26,8 @@ class UploadTransactionProofRequest extends FormRequest
     {
         return [
             'payment_amount' => 'required|numeric',
-            'proof'  => 'required|file|mimes:jpg,jpeg,png'
+            'proof'  => 'required|file|mimes:jpg,jpeg,png',
+            'description' => 'nullable'
         ];
     }
 

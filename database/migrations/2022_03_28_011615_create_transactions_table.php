@@ -18,6 +18,7 @@ class CreateTransactionsTable extends Migration
             $table->dateTime('transaction_date');
             $table->text('payment_proof');
             $table->integer('amount');
+            $table->text('description')->nullable();
             $table->char('job_code');
 
             $table->foreign('job_code')->on('jobs')->references('code');

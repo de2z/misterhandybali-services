@@ -17,6 +17,7 @@ class CreateJobStatusTable extends Migration
             $table->char('job_code');
             $table->foreignId('status_id')->constrained();
             $table->primary(['job_code' , 'status_id']);
+            $table->text('description')->nullable();
             $table->timestamps();
 
             $table->foreign('job_code')->on('jobs')->references('code');

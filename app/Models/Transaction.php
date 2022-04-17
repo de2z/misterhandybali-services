@@ -11,7 +11,7 @@ class Transaction extends Model
 
     public $timestamps = false; 
     
-    protected $fillable = ['transaction_date' , 'payment_proof' , 'amount' , 'job_code'];
+    protected $fillable = ['transaction_date' , 'payment_proof' , 'amount' , 'job_code', 'description'];
 
     public function job() {
         return $this->belongsTo(Job::class , 'job_code' , 'code');
