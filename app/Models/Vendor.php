@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Searchable\Searchable;
 
-class Vendor extends Model
+class Vendor extends Model implements Searchable
 {
     use HasFactory;
 
@@ -25,5 +26,14 @@ class Vendor extends Model
       return $this->belongsToMany(Schedule::class);
     }
     
+
+    public function getSearchResult(): \Spatie\Searchable\SearchResult
+    {
+      return new \Spatie\Searchable\SearchResult(
+        $this,
+        $this->user->name,
+        "/vendor/".$this->id
+      );
+    }
 
 }

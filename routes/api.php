@@ -33,10 +33,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('test' , function () {
-  return response()->json('Hi There !');
-});
-
 // Mobile Application
   // Customer
   Route::prefix('customer')->group(function() {
@@ -84,8 +80,14 @@ Route::get('test' , function () {
 Route::post('login' , [AuthController::class , 'login'])->name('login');
 
 Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
-
+  
+  Route::get('me' , function () {
+    return response()->json(['message' => 'OKE']);
+  });
+  
   Route::delete('logout' , [AuthController::class , 'logout']);
+
+  Route::get('search' , [ResourceController::class , 'search']);
 
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);

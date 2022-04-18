@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Job;
 use App\Models\Transaction;
+use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Spatie\Searchable\ModelSearchAspect;
+use Spatie\Searchable\Search;
 
 class ResourceController extends Controller
 {
@@ -111,6 +113,43 @@ class ResourceController extends Controller
         ];
 
         return response()->json( $collection );
+
+    }
+
+    public function search(Request $request) {
+        
+        $results = collect($request->all())->map(function ($val , $index) {
+            return $this->searchResult($index , $val);
+        });
+
+        return response()->json([ 'status' => $results ]);
+
+    }
+
+    private function searchResult ($key , $value) {
+        
+        switch($key) {
+            case "vendor":
+                
+                $searchvendor = (new Search)
+                    ->registerModel(Vendor::class, function(ModelSearchAspect $model) use ($value) {
+                        $model
+                        ->addSearchableAttribute('phone')
+                        ->addExactSearchableAttribute('email')
+                        ->orWhereHas('user', function ($query) use ($value) { 
+                            $query->where('name' , 'like' , '%'.mb_strtolower($value, 'UTF8') . '%');
+                        });
+                    })
+                    ->perform($value);
+
+                return [$key => $searchvendor, 'value' => $value];
+            case "transaction":
+                return [];
+            case "customer":
+                return [];
+            default:
+                return [];
+        }
 
     }
 
