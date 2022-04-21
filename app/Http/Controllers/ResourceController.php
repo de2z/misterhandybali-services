@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Job;
 use App\Models\Transaction;
 use App\Models\Vendor;
@@ -120,36 +121,155 @@ class ResourceController extends Controller
         
         $results = collect($request->all())->map(function ($val , $index) {
             return $this->searchResult($index , $val);
-        });
+        })->toArray();
 
-        return response()->json([ 'status' => $results ]);
+        return response()->json($results);
 
     }
 
     private function searchResult ($key , $value) {
-        
-        switch($key) {
-            case "vendor":
-                
-                $searchvendor = (new Search)
-                    ->registerModel(Vendor::class, function(ModelSearchAspect $model) use ($value) {
-                        $model
-                        ->addSearchableAttribute('phone')
-                        ->addExactSearchableAttribute('email')
-                        ->orWhereHas('user', function ($query) use ($value) { 
-                            $query->where('name' , 'like' , '%'.mb_strtolower($value, 'UTF8') . '%');
-                        });
-                    })
-                    ->perform($value);
 
-                return [$key => $searchvendor, 'value' => $value];
+        $searchvalue = '%'.mb_strtolower($value, 'UTF8') . '%';
+
+        switch($key) {
             case "transaction":
-                return [];
+
+                $searchtransaction = (new Search)
+                    ->registerModel(Transaction::class, function(ModelSearchAspect $model) use ($searchvalue) {
+                        $model
+                        ->addSearchableAttribute('transaction_date')
+                        ->orWhereHas('job' , function ($job) use ($searchvalue) {
+                          $job->whereHas('customer' , function ($customer) use ($searchvalue) {
+                            $customer->whereHas('user' , function ($user) use ($searchvalue) {
+                              $user->where('name' , 'like' , $searchvalue);
+                            });
+                          });
+                        })->latest('transaction_date');
+                    })
+                    ->limitAspectResults(15)->perform($value)->map(function ($val) {
+                      return [
+                        'title' => $val->title,
+                        'url' => $val->url,
+                        'data' => $this->customresult($val->title, $val),
+                      ];
+                    });
+
+                return $searchtransaction;
             case "customer":
-                return [];
+
+                $searchcustomer = (new Search)
+                ->registerModel(Customer::class, function(ModelSearchAspect $model) use ($searchvalue) {
+                    $model
+                    ->addSearchableAttribute('phone')
+                    ->orWhereHas('user', function ($query) use ($searchvalue) { 
+                      $query->where('name' , 'like' , $searchvalue);
+                    });
+                })
+                ->limitAspectResults(15)->perform($value)->map(function ($val) {
+                  return [
+                    'title' => $val->title,
+                    'url' => $val->url,
+                    'data' => $this->customresult($val->title, $val),
+                  ];
+                });;
+
+                return $searchcustomer;
+            
+            case "job":
+
+                $searchjob = (new Search)
+                  ->registerModel(Job::class , function (ModelSearchAspect $model) use ($searchvalue){
+                    $model->addSearchableAttribute('location')
+                      ->orWhereHas('customer' , function ($customer) use ($searchvalue) {
+                        $customer->whereHas('user' , function ($user) use ($searchvalue) {
+                          $user->where('name' , 'LIKE' , $searchvalue);
+                        });
+                      })->orWhereHas('services' , function ($service) use ($searchvalue) {
+                        $service->where('service' , 'LIKE' , $searchvalue);
+                      })->latest();
+                  })
+                  ->limitAspectResults(15)->perform($value)->map(function ($val) {
+                    return [
+                      'title' => $val->title,
+                      'url' => $val->url,
+                      'data' => $this->customresult($val->title, $val)
+                    ];
+                  });
+
+                return $searchjob;
             default:
-                return [];
+            
+                $searchall = (new Search)
+                ->registerModel(Transaction::class, function(ModelSearchAspect $model) use ($searchvalue) {
+                  $model
+                  ->addSearchableAttribute('transaction_date')
+                  ->orWhereHas('job' , function ($job) use ($searchvalue) {
+                    $job->whereHas('customer' , function ($customer) use ($searchvalue) {
+                      $customer->whereHas('user' , function ($user) use ($searchvalue) {
+                        $user->where('name' , 'like' , $searchvalue);
+                      });
+                    });
+                  })->latest('transaction_date');
+                })->registerModel(Customer::class, function(ModelSearchAspect $model) use ($searchvalue) {
+                  $model
+                  ->addSearchableAttribute('phone')
+                  ->orWhereHas('user', function ($query) use ($searchvalue) { 
+                    $query->where('name' , 'like' , $searchvalue);
+                  });
+                })->registerModel(Job::class , function (ModelSearchAspect $model) use ($searchvalue){
+                  $model
+                  ->addSearchableAttribute('location')
+                  ->orWhereHas('customer' , function ($customer) use ($searchvalue) {
+                    $customer->whereHas('user' , function ($user) use ($searchvalue) {
+                      $user->where('name' , 'LIKE' , $searchvalue);
+                    });
+                  })->orWhereHas('services' , function ($service) use ($searchvalue) {
+                    $service->where('service' , 'LIKE' , $searchvalue);
+                  })->latest();
+                })->limitAspectResults(15)->perform($value)->map(function ($val) {
+                  return [
+                    'title' => $val->title,
+                    'data' => $this->customresult($val->title, $val),
+                  ];
+                });
+                  
+
+              return $searchall;
         }
+
+    }
+
+    
+    private function customresult($title , $searchable) {
+
+      switch ($title) {
+        case 'transaction':
+          return [
+            'transaction_date' => $searchable->searchable->transaction_date,
+            'amount' => $searchable->searchable->amount,
+            'payment_proof' => $searchable->searchable->payment_proof,
+            'customer' => $searchable->searchable->job->customer->user->name,
+          ];
+        case 'customer':
+          return [
+            'customer' => $searchable->searchable->user->name,
+            'total_transaksi' => Job::where('customer_id' , $searchable->searchable->id)->whereHas('transaction')->count(),
+            'total_pembayaran' => collect($searchable->searchable->jobs()->whereHas('transaction')->get())->sum(function ($searchable) {
+              return $searchable->transaction->amount;
+            }),
+          ];
+        
+        case 'job':
+          return [
+            'customer' => $searchable->searchable->customer->user->name,
+            'status' => $searchable->searchable->timelines()->first()->status,
+            'location' => $searchable->searchable->location,
+            'description' => $searchable->searchable->description,
+            'services' => collect($searchable->searchable->services)->map(function ($service) {
+              return $service->service;
+            }),
+          ];
+      }
 
     }
 

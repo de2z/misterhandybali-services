@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Http\Traits\customModelHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Searchable\Searchable;
+use Spatie\Searchable\SearchResult;
 
-class Customer extends Model
+class Customer extends Model implements Searchable
 {
     use HasFactory, customModelHelper;
 
@@ -20,6 +22,14 @@ class Customer extends Model
 
     public function user() {
         return $this->belongsTo(User::class);
+    }
+
+    public function getSearchResult(): \Spatie\Searchable\SearchResult
+    {
+      return new SearchResult(
+        $this,
+        'customer',
+      );
     }
 
 }

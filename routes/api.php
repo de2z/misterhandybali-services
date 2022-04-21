@@ -74,7 +74,7 @@ use Illuminate\Support\Facades\Route;
   Route::delete('/logout' , [TokenController::class , 'revoke'])->middleware('auth:sanctum');
 
     
-
+  Route::get('search' , [ResourceController::class , 'search']);
 // SPA Web Application
 
 Route::post('login' , [AuthController::class , 'login'])->name('login');
@@ -87,7 +87,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   
   Route::delete('logout' , [AuthController::class , 'logout']);
 
-  Route::get('search' , [ResourceController::class , 'search']);
+
 
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);

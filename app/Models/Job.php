@@ -5,8 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Spatie\Searchable\Searchable;
 
-class Job extends Model
+class Job extends Model implements Searchable
 {
     use HasFactory;
 
@@ -44,6 +45,15 @@ class Job extends Model
     
     public function schedule() {
       return $this->hasOne(Schedule::class , 'job_code' , 'code');
+    }
+
+    // search
+    public function getSearchResult(): \Spatie\Searchable\SearchResult
+    {
+      return new \Spatie\Searchable\SearchResult(
+        $this,
+        'job',
+      );
     }
 
 }
