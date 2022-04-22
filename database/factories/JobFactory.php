@@ -22,12 +22,16 @@ class JobFactory extends Factory
      */
     public function definition()
     {
+
+        $created_at = $this->faker->dateTimeBetween('-3 month' , 'now');
+
         return [
             'code' => $this->faker->uuid,
             'description' => $this->faker->sentence,
             'customer_id' => Customer::inRandomOrder()->first()->id,
-            'location' => json_encode([ 'latitude' => $this->faker->latitude , 'longitude' => $this->faker->longitude ]),
-            'created_at' => $this->faker->dateTimeBetween('-2 year' , 'now'),
+            'location' => json_encode([ 'coordinates' => [$this->faker->latitude,$this->faker->longitude], 'name' => $this->faker->sentence() ]),
+            'created_at' => $created_at,
+            'updated_at' => $created_at
         ];
     }
 }

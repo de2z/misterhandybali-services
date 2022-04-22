@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Job;
+use App\Models\Service;
 use App\Models\Transaction;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Spatie\Searchable\ModelSearchAspect;
 use Spatie\Searchable\Search;
 
@@ -55,7 +57,50 @@ class ResourceController extends Controller
 
                     $chartData = $chartData->replace($transactioncollect);
 
-                    break;
+                  break;
+
+                case 'service':
+                  
+                    $labelData = collect([
+                        'Jan', 
+                        'Feb', 
+                        'Mar', 
+                        'Apr', 
+                        'May', 
+                        'Jun', 
+                        'Jul', 
+                        'Aug', 
+                        'Oct', 
+                        'Nov',
+                        'Dec',
+                    ]);
+
+                    $year = $request->y ?? date('Y');
+
+                    $parentService = 
+                        Service::whereNull('category_id')->get();
+                    
+                    $dataSets = collect($parentService)->map(function ($service) use ($labelData , $year) {
+                      return [
+                        'label' => $service->service,
+                        'backgroundColor' => "rgba(".rand(100,255).",".rand(100,255).",".rand(130, 170).", 0.5)",
+                        'data' => $labelData->map(function ($month) use ($year) {
+                          $transactions = 
+                              Transaction::
+                                whereYear('transaction_date' , $year)
+                                ->whereMonth('transaction_date' , date('m' , strtotime('01 '. $month . ' 2000')))
+                                ->orderBy('transaction_date' , 'ASC')->get();
+                        }),
+                      ];
+                    });
+
+
+                    $chartData = [
+                      'label' => $labelData,
+                      'datasets' => $dataSets,
+                    ];
+
+                  break;
 
             }
 
@@ -83,8 +128,15 @@ class ResourceController extends Controller
          return $job['status'] === $request->job;
        });
 
-       if ( $request->has('take') && $request->take !== null && is_integer($request->take) ) {
+       if ( $request->has('take') && $request->take !== null && is_numeric($request->take) ) {
+         $data = $newJobsNotif;
          $newJobsNotif = $newJobsNotif->take($request->take);
+
+         return response()->json([
+           'data' => $newJobsNotif->values()->all(),
+           'dataLeft' => ((count($data) - $request->take) > 0) ? (count($data) - $request->take) : 0,
+         ]);
+
        }
 
         return response()->json($newJobsNotif->values()->all());

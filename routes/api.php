@@ -76,7 +76,7 @@ use Illuminate\Support\Facades\Route;
     
   Route::get('search' , [ResourceController::class , 'search']);
 // SPA Web Application
-
+Route::get('test/chart', [ResourceController::class , 'chart']);
 Route::post('login' , [AuthController::class , 'login'])->name('login');
 
 Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
@@ -91,7 +91,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
 
   Route::prefix('resource')->group(function () {
     Route::get('count' , [GlobalController::class , 'count']);
-    Route::get('chart', [ResourceController::class , 'chart']);
+    
     Route::get('job', [ResourceController::class , 'job']);
     Route::get('job/timeline' , [ResourceController::class , 'timeline']);
   });
