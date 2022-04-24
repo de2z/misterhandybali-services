@@ -26,38 +26,42 @@ class ResourceController extends Controller
 
                 case 'transaction':
                     
-                    $chartData = collect([
-                        'Jan' => 0, 
-                        'Feb' => 0, 
-                        'Mar' => 0, 
-                        'Apr' => 0, 
-                        'May' => 0, 
-                        'Jun' => 0, 
-                        'Jul' => 0, 
-                        'Aug' => 0, 
-                        'Oct' => 0, 
-                        'Nov' => 0, 
-                        'Dec' => 0
-                    ]);
+                  $labelData = collect([
+                    'Jan', 
+                    'Feb', 
+                    'Mar', 
+                    'Apr', 
+                    'May', 
+                    'Jun', 
+                    'Jul', 
+                    'Aug', 
+                    'Sep',
+                    'Oct', 
+                    'Nov',
+                    'Dec',
+                  ]);
 
-                    $year = $request->y ?? date('Y');
+                  $year = $request->y ?? date('Y');
 
-                    $transactions = 
-                        Transaction::whereYear('transaction_date' , $year)->orderBy('transaction_date' , 'ASC')->get();
+                  $transactioncollect = collect($labelData)->map(function ($month) use ($year) {
+                    return Transaction::whereYear('transaction_date' , $year)
+                      ->whereMonth('transaction_date' , date('m' , strtotime('01-'. $month . '-2000')))
+                      ->orderBy('transaction_date' , 'ASC')->count();
+                  });
 
-                    $transactioncollect = collect($transactions)
-                    ->filter(function ($transaction) {
-                      return $transaction->job->timelines()->first()->status === 'done';
-                    })
-                    ->groupBy(function($transaction){
-                        return Carbon::createFromFormat('Y-m-d H:i:s' , $transaction->transaction_date)->format('M');
-                    })->map(function($transaction) {
-                        return count($transaction);
-                    });
+                  $chartData = [
+                    'labels' => $labelData,
+                    'datasets' => [
+                      [
+                        'label' => 'Transaksi',
+                        'borderWidth' => 1,
+                        'data' => $transactioncollect,
+                        'backgroundColor' => 'rgba(255, 99, 132, 0.5)',
+                      ]
+                    ]
+                  ];
 
-                    $chartData = $chartData->replace($transactioncollect);
-
-                  break;
+                break;
 
                 case 'service':
                   
@@ -83,20 +87,25 @@ class ResourceController extends Controller
                     $dataSets = collect($parentService)->map(function ($service) use ($labelData , $year) {
                       return [
                         'label' => $service->service,
+                        'borderColor' => "rgba(".rand(100,255).",".rand(100,255).",".rand(130, 170).", 0.5)",
                         'backgroundColor' => "rgba(".rand(100,255).",".rand(100,255).",".rand(130, 170).", 0.5)",
-                        'data' => $labelData->map(function ($month) use ($year) {
-                          $transactions = 
-                              Transaction::
-                                whereYear('transaction_date' , $year)
-                                ->whereMonth('transaction_date' , date('m' , strtotime('01 '. $month . ' 2000')))
-                                ->orderBy('transaction_date' , 'ASC')->get();
+                        'data' => $labelData->map(function ($month) use ($year, $service) {
+                          return Transaction::
+                            whereYear('transaction_date' , $year)
+                            ->whereMonth('transaction_date' , date('m' , strtotime('01-'. $month . '-2000')))
+                            ->whereHas('job' , function ($job) use ($service) {
+                              $job->whereHas('services' , function ($query) use ($service) {
+                                $query->where('category_id' , $service->id)->orWhere('id' , $service->id);
+                              });
+                            })
+                            ->orderBy('transaction_date' , 'ASC')->count();  
                         }),
                       ];
                     });
 
 
                     $chartData = [
-                      'label' => $labelData,
+                      'labels' => $labelData,
                       'datasets' => $dataSets,
                     ];
 

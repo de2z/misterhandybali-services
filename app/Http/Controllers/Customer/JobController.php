@@ -71,7 +71,7 @@ class JobController extends Controller
 
     public function list(Request $request) {
       
-      $jobs = (new Job())->where('customer_id' , $request->user()->customer->id )->latest()->paginate(15);
+      $jobs = (new Job())->latest()->paginate(5);
 
       $collection = [];
 
