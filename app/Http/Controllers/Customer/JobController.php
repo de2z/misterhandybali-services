@@ -104,9 +104,11 @@ class JobController extends Controller
 
       $collection['page'] = [
         'hasMore' => $jobs->hasMorePages(),
-        'next'    => $jobs->nextPageUrl(),
-        'prev'    => $jobs->previousPageUrl(),
         'total'   => $jobs->total(),
+        'perpage' => $jobs->perPage(),
+        'currentpage' => $jobs->currentPage(),
+        'nextUrl' => $jobs->nextPageUrl(),
+        'prevUrl' => $jobs->previousPageUrl(),
       ];
 
       return response()->json($collection);
