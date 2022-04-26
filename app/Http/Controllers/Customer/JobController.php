@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Events\JobCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\JobOrderRequest;
+use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use Illuminate\Support\Facades\DB;
 use App\Models\Job;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 class JobController extends Controller
 {
     
-    use useResponse;
+    use useResponse, ControllerHelper;
 
     public function order(JobOrderRequest $request) {
 
@@ -71,11 +72,11 @@ class JobController extends Controller
 
     public function list(Request $request) {
       
-      $jobs = (new Job())->latest()->paginate(5);
+      $jobs = (new Job())->latest()->get();
 
       $collection = [];
 
-      $collection['data'] = collect($jobs->items())->map(function ($job) {
+      $resources = collect($jobs)->map(function ($job) {
         
         return [
           'code' => $job->code,
@@ -102,13 +103,23 @@ class JobController extends Controller
         ];
       });
 
+      if( ($request->has('status') && $request->status !== null) && ($request->status !== 'all') ){
+        $resources = collect($resources)->filter(function ($val) use ($request) {
+          return $val['status'] === $request->status;
+        })->values();
+      }
+
+      $paginate = $this->paginate($resources , 5);
+
+      $collection['data'] = $paginate->items();
+
       $collection['page'] = [
-        'hasMore' => $jobs->hasMorePages(),
-        'total'   => $jobs->total(),
-        'perpage' => $jobs->perPage(),
-        'currentpage' => $jobs->currentPage(),
-        'nextUrl' => $jobs->nextPageUrl(),
-        'prevUrl' => $jobs->previousPageUrl(),
+        'hasMore' => $paginate->hasMorePages(),
+        'total'   => $paginate->total(),
+        'perpage' => $paginate->perPage(),
+        'currentpage' => $paginate->currentPage(),
+        'nextUrl' => $paginate->nextPageUrl(),
+        'prevUrl' => $paginate->previousPageUrl(),
       ];
 
       return response()->json($collection);
