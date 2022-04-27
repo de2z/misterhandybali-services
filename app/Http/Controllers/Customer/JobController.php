@@ -72,7 +72,7 @@ class JobController extends Controller
 
     public function list(Request $request) {
       
-      $jobs = (new Job())->latest()->get();
+      $jobs = (new Job())->where('customer_id' , $request->user()->customer->id)->latest()->get();
 
       $collection = [];
 
@@ -106,7 +106,7 @@ class JobController extends Controller
       if( ($request->has('status') && $request->status !== null) && ($request->status !== 'all') ){
         $resources = collect($resources)->filter(function ($val) use ($request) {
           return $val['status'] === $request->status;
-        })->values();
+        });
       }
 
       $paginate = $this->paginate($resources , 5);
