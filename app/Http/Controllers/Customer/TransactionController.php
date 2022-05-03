@@ -65,10 +65,7 @@ class TransactionController extends Controller
       });
 
       $collection['page'] = [
-        'hasMore' => $transaction->hasMorePages(),
-        'next'    => $transaction->nextPageUrl(),
-        'prev'    => $transaction->previousPageUrl(),
-        'total'   => $transaction->total(),
+        'nextUrl' => $transaction->nextPageUrl(),
       ];
 
       return response()->json($collection);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Vendor\LoginController as VLoginController;
 use App\Http\Controllers\Customer\JobController as CSJobController;
@@ -143,3 +144,4 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   
 });
 
+Route::post('password/update' , [AccountController::class , 'updatepassword'])->middleware('auth:sanctum');

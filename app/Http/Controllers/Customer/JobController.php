@@ -114,12 +114,7 @@ class JobController extends Controller
       $collection['data'] = $paginate->items();
 
       $collection['page'] = [
-        'hasMore' => $paginate->hasMorePages(),
-        'total'   => $paginate->total(),
-        'perpage' => $paginate->perPage(),
-        'currentpage' => $paginate->currentPage(),
         'nextUrl' => $paginate->nextPageUrl(),
-        'prevUrl' => $paginate->previousPageUrl(),
       ];
 
       return response()->json($collection);
