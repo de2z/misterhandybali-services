@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Schedule;
+use App\Models\Job;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -30,7 +30,7 @@ class JobController extends Controller
     }
 
     public function verification(Job $job) {
-      $job->where('code' , $job->code)->first()->schedule()->update([
+      $job->schedule()->update([
         'end' => (Carbon::now())->format('Y-m-d')
       ]);
   

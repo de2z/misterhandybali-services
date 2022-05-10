@@ -15,8 +15,9 @@ class Job extends Model implements Searchable
 
     protected $fillable = ['code' , 'description' , 'customer_id' , 'location', 'cancel_denied'];
 
-    public function getRouteKeyName(){
-        return 'code';
+    public function getRouteKeyName()
+    {
+      return 'code';
     }
 
     public static function boot() {

@@ -67,7 +67,7 @@ use Illuminate\Support\Facades\Route;
     Route::middleware(['auth:sanctum' , 'role:vendor'])->group(function() {
       Route::get('/me' , [VProfileController::class , 'index']);
       Route::get('job' , [VJobController::class , 'list']);
-      Route::post('job/{code}/verification', [VJobController::class , 'verification']);
+      Route::post('job/{job}/verification', [VJobController::class , 'verification']);
     });
   });
 
