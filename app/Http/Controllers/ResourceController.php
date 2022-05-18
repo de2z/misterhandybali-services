@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Traits\ControllerHelper;
 use App\Models\Customer;
 use App\Models\Job;
 use App\Models\Service;
@@ -15,6 +16,8 @@ use Spatie\Searchable\Search;
 
 class ResourceController extends Controller
 {
+
+  use ControllerHelper;
     
     public function chart(Request $request) {
         
@@ -152,11 +155,11 @@ class ResourceController extends Controller
 
     }
 
-    public function timeline() {
+    public function timeline(Request $request) {
         
-        $timelines = Job::paginate();
+        $jobs = Job::all();
 
-        $collection['data'] = collect($timelines->items())
+        $jobs = collect($jobs)
         ->map(function ($item) {
             return [
               'code' => $item->code,
@@ -167,11 +170,21 @@ class ResourceController extends Controller
             ];
         })->sortBy([
             ['updated_at' , 'desc']
-        ])->all();
-        
+        ]);
+       
+        if($request->has('status') && $request->status !== null) {
+          $jobs = $jobs->filter(function ($val) use ($request) {
+            return $val['status'] == $request->status;
+          });
+        }
+       
+        $paginate = $this->paginate($jobs->values() , 10);
+
+        $collection['data'] = $paginate->items();
+
         $collection['page'] = [
-            'currentPage' => $timelines->currentPage(),
-            'lastPage' => $timelines->lastPage(),
+          'currentPage' => $paginate->currentPage(),
+          'lastPage' => $paginate->lastPage(),
         ];
 
         return response()->json( $collection );
