@@ -20,11 +20,7 @@ class ApiValidationException extends Exception
     }
 
     public function render() {
-      return $this->errorResponse( 
-        $this->validator->errors()->first(), 
-        $this->code,
-        'FORM_REQUEST_INVALID' 
-      );
+      return response($this->validator->errors()->first(), $this->code);
     }
 
 }

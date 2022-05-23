@@ -31,7 +31,8 @@ class VendorStoreRequest extends FormRequest
           'vendor_address' => 'nullable',
           'vendor_phone'   => 'required|phone:ID|unique:vendors,phone',
           'vendor_password' => 'required',
-          'vendor_services' => 'nullable|array'
+          'vendor_services' => 'nullable|array',
+          'vendor_email' => 'required|unique:vendors,email',
         ];
     }
 
@@ -40,6 +41,7 @@ class VendorStoreRequest extends FormRequest
       return [
         'vendor_phone.phone' => ValidationMessage::PHONE_NOT_ID,
         'vendor_phone.unique' => ValidationMessage::PHONE_ALREADY_EXISTS,
+        'vendor_email.unique' => ValidationMessage::EMAIL_ALREADY_USED,
       ];
     }
 

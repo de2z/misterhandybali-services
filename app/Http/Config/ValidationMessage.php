@@ -18,6 +18,9 @@ class ValidationMessage {
   public const USER_NOT_VENDOR = 'USER IS NOT VENDOR';
   public const USER_HAS_TOKEN = 'USER IS ALREADY HAVE TOKEN';
 
+  // more validations
+  public const EMAIL_ALREADY_USED = 'EMAIL ALREADY USED BY ANOTHER USER';
+
   public static function load() {
 
     $reflection = new ReflectionClass(__CLASS__);
