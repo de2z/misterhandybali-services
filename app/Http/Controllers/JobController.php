@@ -14,13 +14,13 @@ class JobController extends Controller
   use ControllerHelper,
       useResponse;
   
-  public function index () {
+  public function index (Request $request) {
 
-    $jobs = (new Job())->latest()->paginate(15);
+    $jobs = (new Job())->latest()->get();
 
     $collection = [];
-
-    $collection['data'] = collect($jobs->items())->map(function ($job) {
+    
+    $collect = collect($jobs)->map(function ($job) {
       return [
         'code' => $job->code,
         'deskripsi' => $job->description,
@@ -34,9 +34,19 @@ class JobController extends Controller
       ];
     });
 
+    if( $request->has('status') && $request->status !== null ) {
+      $collect = $collect->filter(function ($val) use ($request) {
+        return in_array( $val['status'] , explode( "-" ,$request->status));
+      })->values();
+    }
+
+    $paginate = $this->paginate($collect , 15);
+
+    $collection['data'] = $paginate->items();
+
     $collection['page'] = [
-      'currentPage' => $jobs->currentPage(),
-      'lastPage' => $jobs->lastPage(),
+      'currentPage' => $paginate->currentPage(),
+      'lastPage' => $paginate->lastPage(),
     ];
     
 
