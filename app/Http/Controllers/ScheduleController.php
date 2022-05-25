@@ -36,6 +36,18 @@ class ScheduleController extends Controller
 
   }
 
+  public function show(Schedule $schedule) {
+    return response()->json([
+      'id' => $schedule->id,
+      'start' => $schedule->start,
+      'end' => $schedule->end,
+      'description' => $schedule->description,
+      'vendors' => collect($schedule->vendors)->map(function ($vendor) {
+        return ['id' => $vendor->id, 'name' => $vendor->name];
+      })
+    ]);
+  }
+
   public function store(ScheduleStoreRequest $request) {
 
     $request->validated();

@@ -31,6 +31,7 @@ class JobController extends Controller
         'services'      => collect($job->services)->map(function ($service) {
           return $service->service;
         }),
+        'jadwal' => $job->schedule ? $job->schedule->id : null,
       ];
     });
 
@@ -124,10 +125,10 @@ class JobController extends Controller
   public function cancel(Job $job, Request $request) {
 
     $job->where('code' , $job->code)->update([
-      'cancel_denied' => $request->cancel_description
+      'denied_description' => $request->cancel_description
     ]);
 
-    $job->timelines()->attach(2);
+    $job->timelines()->attach(2 , ['description' => 'admin']);
 
     return response()->json('success !');
 

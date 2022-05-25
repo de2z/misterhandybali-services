@@ -133,10 +133,10 @@ class JobController extends Controller
 
     public function cancel(Job $job, Request $request) {
       $job->where('code' , $job->code)->update([
-        'cancel_denied' => $request->cancel_description
+        'denied_description' => $request->cancel_description
       ]);
   
-      $job->timelines()->attach(2);
+      $job->timelines()->attach(2 , ['description' => 'customer']);
   
       return response()->json('success !');
     }
