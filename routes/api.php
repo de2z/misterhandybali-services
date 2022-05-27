@@ -141,6 +141,7 @@ Route::middleware(['auth:sanctum' , 'role:admin'])->group(function() {
   Route::prefix('schedule')->group(function () {
     Route::post('/' , [ScheduleController::class , 'store']);
     Route::get('{schedule}' , [ScheduleController::class , 'show']);
+    Route::put('{schedule}' , [ScheduleController::class , 'update']);
   });
   
 });

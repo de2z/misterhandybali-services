@@ -64,6 +64,7 @@ class JobController extends Controller
         'services'  => collect($job->services)->map(function ($service) {
           return [ 'service' => $service->service , 'id' => $service->id, 'satuan' => $service->price_as_off, 'harga' => $service->price];
         }),
+        'vendors' => collect($job->schedule->vendors)->map(function ($vendor) { return $vendor->user->name; }),
         'hasPayment' => $job->transaction ?? null,
       ]
     );

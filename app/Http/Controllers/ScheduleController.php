@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ScheduleStoreRequest;
+use App\Http\Requests\ScheduleUpdateRequest;
 use App\Http\Resources\ScheduleCollection;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
@@ -43,7 +44,7 @@ class ScheduleController extends Controller
       'end' => $schedule->end,
       'description' => $schedule->description,
       'vendors' => collect($schedule->vendors)->map(function ($vendor) {
-        return ['id' => $vendor->id, 'name' => $vendor->name];
+        return ['id' => $vendor->id, 'name' => $vendor->user->name];
       })
     ]);
   }
@@ -75,39 +76,24 @@ class ScheduleController extends Controller
         $this->errorResponse('Failed Create' , 500);
   }
 
-  public function storestaff(Request $request , Schedule $schedule) {
+  public function update(ScheduleUpdateRequest $request , Schedule $schedule) {
 
-    if(  $request->has('staffs') === false ) return $this->errorResponse('Validation error !');
+   $request->validated();
 
-    return $this->wrapperTransaction($request , [
-      [ 'staffs.*' => 'required|exists:staffs,id' ]
-    ] , [
-      
-      'query' => function () use ($schedule , $request) {
-        $idInsert = array_unique($request->staffs);
-    
-        DB::transaction(function() use ($schedule , $idInsert){
-          array_map(function ($id) use ($schedule) {
-            StaffSchedule::firstOrCreate(['schedule' => $schedule->schedule_code , 'staff' => $id]);
-          } , $idInsert); 
-        });
-      },
+   $result = DB::transaction(function () use ($request , $schedule) {
 
-      'error' => function() {
-        return $this->errorResponse('Failed Create' , 500);
-      },
-
-      'success' => function () {
-        return $this->successResponse('Create Succesfully' , 202);
-      }
-
+    $schedule->update([
+      "start" => $request->schedule_start_date,
+      "description" => $request->schedule_description,
     ]);
-  }
 
-  public function update(Request $request , Schedule $schedule) {
+    $schedule->vendors()->sync($request->schedule_vendors);
 
-    return $this
-      ->modelUpdateHasChanged($schedule , $request , $schedule->getFillable() );
+    return $schedule;
+
+   });
+
+   return $result ? $this->successResponse('success' , 200) : $this->errorResponse('error' , 500);
 
   }
 
