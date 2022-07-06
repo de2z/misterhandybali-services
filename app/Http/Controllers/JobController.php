@@ -16,10 +16,10 @@ class JobController extends Controller
   
   public function index (Request $request) {
 
-    $jobs = (new Job())->latest()->get();
+    $jobs = (new Job())->get();
 
     $collection = [];
-    
+
     $collect = collect($jobs)->map(function ($job) {
       return [
         'code' => $job->code,
@@ -28,12 +28,13 @@ class JobController extends Controller
         'status'    => $job->timelines()->first()->status,
         'created_at' => $job->created_at,
         'updated_at' => $job->updated_at,
+        'last_updated_status' => $job->timelines()->first()->pivot->created_at,
         'services'      => collect($job->services)->map(function ($service) {
           return $service->service;
         }),
         'jadwal' => $job->schedule ? $job->schedule->id : null,
       ];
-    });
+    })->sortByDesc('last_updated_status');
 
     if( $request->has('status') && $request->status !== null ) {
       $collect = $collect->filter(function ($val) use ($request) {
@@ -64,7 +65,7 @@ class JobController extends Controller
         'services'  => collect($job->services)->map(function ($service) {
           return [ 'service' => $service->service , 'id' => $service->id, 'satuan' => $service->price_as_off, 'harga' => $service->price];
         }),
-        'vendors' => collect($job->schedule->vendors)->map(function ($vendor) { return $vendor->user->name; }),
+        'vendors' => $job->schedule ? collect($job->schedule->vendors)->map(function ($vendor) { return $vendor->user->name; }) : null,
         'hasPayment' => $job->transaction ?? null,
       ]
     );
@@ -129,6 +130,12 @@ class JobController extends Controller
       'denied_description' => $request->cancel_description
     ]);
 
+    $this->sendnotif(
+      'Pekerjaan Terbatalkan', 
+      'Pekerjaan Yang Anda Pesan dibatalkan oleh admin', 
+      $job->customer->user->fcm_token,
+    );
+
     $job->timelines()->attach(2 , ['description' => 'admin']);
 
     return response()->json('success !');
@@ -141,6 +148,12 @@ class JobController extends Controller
       'end' => (Carbon::now())->format('Y-m-d')
     ]);
 
+    $this->sendnotif(
+      'Pekerjaan Terverifikas', 
+      'Pekerjaan Anda Sudah Terverifikasi Oleh Admin, Silakan Menunggu Form Pembayaran Oleh Admin', 
+      $job->customer->user->fcm_token,
+    );
+
     $job->timelines()->attach(7);
     return response()->json('success !');
   }
@@ -149,17 +162,36 @@ class JobController extends Controller
 
     $job->timelines()->attach(5);
 
+    $this->sendnotif(
+      'Pekerjaan Terlaksanakan', 
+      'Pekerjaan Segera dilaksanakan oleh vendor yang berkerja !', 
+      $job->customer->user->fcm_token,
+    );
+
     return response()->json('success !');
   }
 
   public function payment(Job $job, Request $request) {
     $job->timelines()->attach(4 , [ 'description' => $request->description ]);
+    
+    $this->sendnotif(
+      'Pembayaran', 
+      'Form Pembayaran sudah dibuatkan Silakan Melakukan Pemabayaran !', 
+      $job->customer->user->fcm_token,
+    );
 
     return response()->json('success !');
   }
 
   public function paymentverification(Job $job) {
     $job->timelines()->attach(6);
+    
+    $this->sendnotif(
+      'Pekerjaan Terselesaikan', 
+      'Jangan Ragu lagi memesan jasa di Mister Handy Bali !', 
+      $job->customer->user->fcm_token,
+    );
+
     return response()->json('success !');
   }
 

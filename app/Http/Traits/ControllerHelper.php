@@ -3,6 +3,7 @@
 namespace App\Http\Traits;
 
 use App\Http\Config\ValidationMessage;
+use App\Mail\UserVerificationMail;
 use App\Models\Contact;
 use App\Models\User;
 use Exception;
@@ -18,6 +19,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 trait ControllerHelper {
 
@@ -186,6 +188,55 @@ trait ControllerHelper {
         return Container::getInstance()->makeWith(LengthAwarePaginator::class, compact(
             'items', 'total', 'perPage', 'currentPage', 'options'
         ));
+    }
+
+    protected function randomString ( $length ) {
+      $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      $charactersLength = strlen($characters);
+      $randomString = '';
+      for ($i = 0; $i < $length; $i++) {
+          $randomString .= $characters[rand(0, $charactersLength - 1)];
+      }
+      return $randomString;
+    }
+
+    protected function sendEmailVerificationCode($email , $user) {
+      Mail::to($email)->send( new UserVerificationMail($user));
+    }
+
+    public function sendnotif($title, $body , $token) {
+
+      $SERVER_KEY = env('FCM_SERVER_KEY');
+      $firebaseToken = $token;
+
+      $data = [
+        "to" => $firebaseToken,
+        "notification" => [
+          "title" => $title,
+          "body" => $body,  
+        ]
+      ];
+
+      $dataString = json_encode($data);
+
+      $headers = [
+        'Authorization: key=' . $SERVER_KEY,
+        'Content-Type: application/json',
+      ];
+      
+      $ch = curl_init();
+        
+      curl_setopt($ch, CURLOPT_URL, 'https://fcm.googleapis.com/fcm/send');
+      curl_setopt($ch, CURLOPT_POST, true);
+      curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+      curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+      curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+      curl_setopt($ch, CURLOPT_POSTFIELDS, $dataString);
+      
+      $result = curl_exec($ch);
+  
+      return response()->json(json_decode($result));
+
     }
   
 }

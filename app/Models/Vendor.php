@@ -26,6 +26,9 @@ class Vendor extends Model implements Searchable
       return $this->belongsToMany(Schedule::class);
     }
     
+    public function address() {
+      return $this->hasOne(VendorAddress::class);
+    }
 
     public function getSearchResult(): \Spatie\Searchable\SearchResult
     {

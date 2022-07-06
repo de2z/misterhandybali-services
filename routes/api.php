@@ -21,6 +21,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\VerificationUserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,18 +35,29 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::prefix('verification')->group(function () {
+  Route::prefix('user')->group(function() {
+    Route::get('token/{token}' , [VerificationUserController::class , 'token']);
+    Route::post('code' , [VerificationUserController::class , 'code']);
+  });
+});
+
+Route::post('send/notification' , [ResourceController::class , 'sendnotif']);
+
 // Mobile Application
   // Customer
   Route::prefix('customer')->group(function() {
 
     Route::post('/' , RegisterController::class);
     Route::post('/login', CSLoginController::class);
-
+    
     Route::middleware(['auth:sanctum' , 'role:customer'])->group(function() {
       Route::get('/me' , [CSProfileController::class , 'index']);
       Route::get('service' , [CSServiceController::class , 'index']);
       Route::post('order' , [CSJobController::class , 'order']);
       Route::get('order' , [CSJobController::class , 'list']);
+      Route::get('order/{job}' , [CSJobController::class , 'show']);
+      Route::put('order/{job}' , [CSJobController::class , 'update']);
       Route::get('transaction' , [CSTransactionController::class , 'list']);
       Route::post('upload/transaction/{job}' , [CSTransactionController::class , 'uploadproof']);
       Route::get('transaction/{job}' , [CSTransactionController::class , 'show']);
@@ -55,6 +67,8 @@ use Illuminate\Support\Facades\Route;
         Route::post('{job}/verification' , [CSJobController::class , "verification"]);
         Route::post('{job}/progress', [CSJobController::class , 'progress']);
       });
+
+      Route::post('update/fcm/token' , [ResourceController::class, 'updatefcmtoken']);
 
     });
 

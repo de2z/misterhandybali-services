@@ -17,6 +17,7 @@ class JobController extends Controller
           'service' => collect($schedule->job->services)->map(function ($service) { 
             return $service->service;
           }),
+          'status' => $schedule->job->timelines()->latest()->first()->status,
           'lokasi' => $schedule->job->location,
           'deskripsi_pekerjaan' => $schedule->job->description,
           'tanggal' => $schedule->start,

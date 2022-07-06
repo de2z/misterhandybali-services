@@ -28,7 +28,6 @@ class JobOrderRequest extends FormRequest
             'order_description' => 'nullable',
             'order_services'  => 'required',
             'order_services.*'=> 'exists:services,id',
-            'order_customer' => 'exists:customers,id',
             'order_location'    => 'required',
         ];
     }

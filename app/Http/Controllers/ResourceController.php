@@ -7,10 +7,12 @@ use App\Models\Customer;
 use App\Models\Job;
 use App\Models\Service;
 use App\Models\Transaction;
+use App\Models\User;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Spatie\Searchable\ModelSearchAspect;
 use Spatie\Searchable\Search;
 
@@ -22,6 +24,7 @@ class ResourceController extends Controller
     public function chart(Request $request) {
         
         $chartData = [];
+        $conculsion = [];
 
         if( $request->has('chart') && $request->chart ) {
 
@@ -59,73 +62,92 @@ class ResourceController extends Controller
                         'label' => 'Transaksi',
                         'borderWidth' => 1,
                         'data' => $transactioncollect,
-                        'backgroundColor' => 'rgba(255, 99, 132, 0.5)',
+                        'backgroundColor' => 'rgba(26, 176, 236, 0.8)',
+                        'borderColor' => 'rgba(1, 243, 255, 0.46)',
+                        'borderWidth' => '2'
                       ]
                     ]
                   ];
+
+                  $conculsion = ['year_total_transaction' => $transactioncollect->sum()];
 
                 break;
 
                 case 'service':
                   
-                    $labelData = collect([
-                        'Jan', 
-                        'Feb', 
-                        'Mar', 
-                        'Apr', 
-                        'May', 
-                        'Jun', 
-                        'Jul', 
-                        'Aug', 
-                        'Oct', 
-                        'Nov',
-                        'Dec',
-                    ]);
+                  $labelData = collect([
+                      'Jan', 
+                      'Feb', 
+                      'Mar', 
+                      'Apr', 
+                      'May', 
+                      'Jun', 
+                      'Jul', 
+                      'Aug', 
+                      'Oct', 
+                      'Nov',
+                      'Dec',
+                  ]);
 
-                    $year = $request->y ?? date('Y');
+                  $year = $request->y ?? date('Y');
 
-                    $parentService = 
-                        Service::whereNull('category_id')->get();
-                    
-                    $dataSets = collect($parentService)->map(function ($service) use ($labelData , $year) {
-                      return [
-                        'label' => $service->service,
-                        'borderColor' => "rgba(".rand(100,255).",".rand(100,255).",".rand(130, 170).", 0.5)",
-                        'backgroundColor' => "rgba(".rand(100,255).",".rand(100,255).",".rand(130, 170).", 0.5)",
-                        'data' => $labelData->map(function ($month) use ($year, $service) {
-                          return Transaction::
-                            whereYear('transaction_date' , $year)
-                            ->whereMonth('transaction_date' , date('m' , strtotime('01-'. $month . '-2000')))
-                            ->whereHas('job' , function ($job) use ($service) {
-                              $job->whereHas('services' , function ($query) use ($service) {
-                                $query->where('category_id' , $service->id)->orWhere('id' , $service->id);
-                              });
-                            })
-                            ->orderBy('transaction_date' , 'ASC')->count();  
-                        }),
-                      ];
+                  $parentService = 
+                      Service::whereNull('category_id')->get();
+                  
+                  $dataSets = collect($parentService)->map(function ($service) use ($labelData , $year) {
+                    $rgba = $this->generateRGBA();
+
+                    $dataService = $labelData->map(function ($month) use ($year, $service) {
+                      return Transaction::
+                        whereYear('transaction_date' , $year)
+                        ->whereMonth('transaction_date' , date('m' , strtotime('01-'. $month . '-2000')))
+                        ->whereHas('job' , function ($job) use ($service) {
+                          $job->whereHas('services' , function ($query) use ($service) {
+                            $query->where('category_id' , $service->id)->orWhere('id' , $service->id);
+                          });
+                        })
+                        ->orderBy('transaction_date' , 'ASC')->count();  
                     });
 
-
-                    $chartData = [
-                      'labels' => $labelData,
-                      'datasets' => $dataSets,
+                    return [
+                      'label' => $service->service,
+                      'borderColor' => $rgba['border'],
+                      'backgroundColor' => $rgba['bg'],
+                      'borderWidth' => '2',
+                      'data' => $dataService,
                     ];
+                  });
 
-                  break;
+                  $conculsion = collect($dataSets)->map(function($data) {
+                    return [
+                      'label' => $data['label'],
+                      'bg' => $data['backgroundColor'],
+                      'border' => $data['borderColor'],
+                      'total' => collect($data['data'])->sum(),
+                    ];
+                  })->sortBy('label')->sortByDesc('total')->values()->all();
+
+                  $chartData = [
+                    'labels' => $labelData,
+                    'datasets' => $dataSets,
+                  ];
+
+                break;
 
             }
 
         }
 
-        return response()->json($chartData);
+        return response()->json([
+          'chart' => $chartData,
+          'conclusion' => $conculsion,
+        ]);
 
 
     }
 
     public function job(Request $request) {
-
-        $newJobsNotif = Job::latest()->get()
+        $newJobsNotif = Job::get()
           ->map(function ($job) {
           return [
             'customer' => $job->customer->user->name,
@@ -135,10 +157,17 @@ class ResourceController extends Controller
             'updated_at' => $job->timelines()->latest()->first()->pivot->created_at,
             'status' => $job->timelines()->latest()->first()->status,
             'hasPayment' => $job->transaction ?? null,
+            'job_created_at' => $job->created_at,
           ];
-       })->filter(function ($job) use ($request)  {
-         return $job['status'] === $request->job;
-       });
+       })->sortByDesc('updated_at');
+
+       if( $request->has('job') && $request->job !== null ) {
+        
+        $newJobsNotif = $newJobsNotif->filter(function ($job) use ($request)  {
+          return $job['status'] === $request->job;
+        });
+
+       }
 
        if ( $request->has('take') && $request->take !== null && is_numeric($request->take) ) {
          $data = $newJobsNotif;
@@ -155,30 +184,29 @@ class ResourceController extends Controller
 
     }
 
-    public function timeline(Request $request) {
+    public function timeline() {
         
-        $jobs = Job::all();
+        $timelinesQuery = DB::table('job_status')
+          ->selectRaw('jobs.*, job_status.*, job_status.created_at as timlines_created_at, statuses.*, users.*, customers.*')
+          ->join('jobs' , 'job_status.job_code' , '=' , 'jobs.code')
+          ->join('statuses' , 'job_status.status_id' , '=' , 'statuses.id')
+          ->join('customers' , 'customers.id' , '=' , 'jobs.customer_id')
+          ->join('users' , 'users.id' , '=' , 'customers.user_id')
+          ->whereDate('job_status.created_at' , Carbon::today())->get();
 
-        $jobs = collect($jobs)
-        ->map(function ($item) {
+        $timelines = collect($timelinesQuery)
+          ->map(function ($item) {
             return [
               'code' => $item->code,
-              'services' => collect($item->services)->map(function ($service) { return $service->service; }),
-              'customer' => $item->customer->user->name,
-              'status' => $item->timelines()->first()->status,
-              'updated_at' =>  $item->timelines()->latest()->first()->pivot->created_at
+              'customer' => $item->name,
+              'status' => $item->status,
+              'created_at' => $item->timlines_created_at,
             ];
         })->sortBy([
-            ['updated_at' , 'desc']
+            ['created_at' , 'desc']
         ]);
        
-        if($request->has('status') && $request->status !== null) {
-          $jobs = $jobs->filter(function ($val) use ($request) {
-            return $val['status'] == $request->status;
-          });
-        }
-       
-        $paginate = $this->paginate($jobs->values() , 10);
+        $paginate = $this->paginate($timelines->values() , 10);
 
         $collection['data'] = $paginate->items();
 
@@ -200,6 +228,15 @@ class ResourceController extends Controller
         return response()->json($results);
 
     }
+
+    public function updatefcmtoken(Request $request) {
+      User::where('id' , $request->user()->id)->update([
+        'fcm_token' => $request->fcm_token
+      ]);
+
+      return response()->json('success');
+    }
+
 
     private function searchResult ($key , $value) {
 
@@ -345,6 +382,17 @@ class ResourceController extends Controller
           ];
       }
 
+    }
+
+    private function generateRGBA() {
+      $red = rand(1,255);
+      $green = rand(1,255);
+      $blue = rand(1, 255);
+
+      return [
+        "bg" => "rgba(".$red.",".$green.",".$blue.", 0.8)",
+        "border" => "rgba(".$red.",".$green.",".$blue.", 0.2)",
+      ];
     }
 
 }

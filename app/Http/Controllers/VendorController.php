@@ -6,8 +6,8 @@ use App\Http\Config\StatusTimeline;
 use App\Http\Requests\MobileAppTokenRequest;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
-use App\Http\Resources\VendorResources;
 use App\Http\Traits\ControllerHelper;
+use App\Http\Traits\MapsHelper;
 use App\Http\Traits\useResponse;
 use App\Models\Job;
 use App\Models\Schedule;
@@ -22,7 +22,7 @@ use Propaganistas\LaravelPhone\PhoneNumber;
 class VendorController extends Controller
 {
     use useResponse,
-        ControllerHelper;
+        ControllerHelper, MapsHelper;
 
     
     public function index () {
@@ -58,6 +58,7 @@ class VendorController extends Controller
         'name' => $vendor->user->name,
         'email' => $vendor->email,
         'phone' => $vendor->phone,
+        'address' => $vendor->address->address,
         'services' => collect($vendor->services)->map(function($service) {
           return $service->id;
         }),
@@ -76,6 +77,10 @@ class VendorController extends Controller
       $vendor->email = $request->vendor_email;
 
       $vendor->services()->sync($request->vendor_services);
+
+      $vendor->address()->update([
+        'address' => $request->vendor_address
+      ]);
 
       $vendor->save();
 
@@ -101,6 +106,10 @@ class VendorController extends Controller
         ]);
         
         $vendor->services()->sync($request->vendor_services);
+
+        $vendor->address()->create([
+          'address' => $request->vendor_address,
+        ]);
         
         return $vendor;
 
@@ -158,11 +167,17 @@ class VendorController extends Controller
 
     public function avaliable(Job $job) {
       
+      $jobLocation = json_decode($job->location);
+      $jobCoordinates = $jobLocation->coordinates;
+
       $serviceIds = collect($job->services)->map(function ($service) {
         return $service->id;
       })->toArray();
 
       $vendorNotAvalible = Schedule::with('vendors')
+        ->whereHas('vendors' , function ($vendor) {
+          $vendor->whereDoesntHave('address');
+        })
         ->whereDoesntHave('vendors')
         ->orWhereNull('end')
         ->get()->map(function ($vendor) {
@@ -175,12 +190,18 @@ class VendorController extends Controller
 
       $vendorsAvalible = Vendor::whereNotIn( 'id' , $vendorNotAvalible )->whereHas('services' , (function ($service) use ($serviceIds) {
         $service->whereIn('id' , $serviceIds);
-      }))->get()->map(function ($vendor) {
+      }))->get()->map(function ($vendor) use ($jobCoordinates) {
+        
+        $vendorAddress = $vendor->address->address;
+        $vendorAddress = json_decode($vendorAddress);
+        $vendorCoordinates = $vendorAddress->coordinates;
+
         return [
           'id' => $vendor->id,
           'name' => $vendor->user->name,
+          'distance_from_location' => $this->findDistance( $jobCoordinates, $vendorCoordinates )->toKM()->get(2),
         ];
-      });
+      })->sortBy('distance_from_location')->values();
 
       return response()->json($vendorsAvalible);
 

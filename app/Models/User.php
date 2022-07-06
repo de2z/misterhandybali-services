@@ -56,4 +56,9 @@ class User extends Authenticatable
         return $this->hasOne(Vendor::class);
     }
 
+    public function verification() {
+      return $this->hasOne(UserVerification::class);
+    }
+
+
 }

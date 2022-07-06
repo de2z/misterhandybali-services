@@ -33,6 +33,7 @@ class VendorStoreRequest extends FormRequest
           'vendor_password' => 'required',
           'vendor_services' => 'nullable|array',
           'vendor_email' => 'required|unique:vendors,email',
+          'vendor_address' => 'required',
         ];
     }
 

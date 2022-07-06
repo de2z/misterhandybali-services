@@ -30,7 +30,8 @@ class VendorUpdateRequest extends FormRequest
             'vendor_name' => 'required',
             'vendor_phone' => 'required|phone:ID',
             'vendor_email' => 'required',
-            'vendor_services' => 'nullable|array'
+            'vendor_services' => 'nullable|array',
+            'vendor_address' => 'nullable'
         ];
     }
 

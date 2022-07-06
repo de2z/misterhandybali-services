@@ -66,14 +66,21 @@ class ScheduleController extends Controller
       ]);
 
       $schedule->vendors()->attach($request->schedule_vendors);
-
+      
       return $schedule;
 
     });
 
-    return $result ? 
-        $this->successResponse('success' , 200) :
-        $this->errorResponse('Failed Create' , 500);
+    if( $result ) {
+      $this->sendnotif(
+        'Pekerjaan Terverifikas', 
+        'Pekerjaan Anda Sudah Terverifikasi Oleh Admin, Silakan Menunggu Form Pembayaran Oleh Admin', 
+        $result->job->customer->user->fcm_token,
+      );
+      return $this->successResponse('success' , 200);
+    }
+
+    return $this->errorResponse('Failed Create' , 500);
   }
 
   public function update(ScheduleUpdateRequest $request , Schedule $schedule) {

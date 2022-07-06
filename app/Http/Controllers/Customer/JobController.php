@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Events\JobCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\JobOrderRequest;
+use App\Http\Requests\UpdateJobRequest;
 use App\Http\Traits\ControllerHelper;
 use App\Http\Traits\useResponse;
 use Illuminate\Support\Facades\DB;
@@ -109,6 +110,13 @@ class JobController extends Controller
         });
       }
 
+      if( ($request->has('date') && $request->date !== null) && ($request->date !== 'all')){
+        $resources = collect($resources)->filter(function ($val) use ($request) {
+          return 
+            Carbon::parse($val['created_at'])->format('Y-m-d') > Carbon::now()->subDays($request->date)->format('Y-m-d');
+        });
+      }
+
       $paginate = $this->paginate($resources , 5);
 
       $collection['data'] = $paginate->items();
@@ -120,6 +128,57 @@ class JobController extends Controller
       return response()->json($collection);
 
     }
+
+    public function show(Job $job) {
+      return response()->json([
+        'code' => $job->code,
+        'deskripsi' => $job->description,
+        'status'    => $job->timelines()->latest()->first()->status,
+        'lokasi'    => $job->location,
+        'cancel_description' => $job->cancel_denied,
+        'created_at' => $job->created_at,
+        'updated_at' => $job->updated_at,
+        'schedule'   => $job->schedule ? [ 
+          'tanggal' => $job->schedule->start, 
+          'deskripsi' => $job->schedule->description,
+          'vendors' => collect($job->schedule()->first()->vendors)->map(function ($vendor) {
+            return $vendor->user->name;
+          })
+        ] : null,
+        'services'   => collect($job->services)->map(function ($service) {
+          return [
+            'id' => $service->id,
+            'servis' => $service->service,
+            'harga'   => $service->price,
+            'satuan'  => $service->price_as_off
+          ];
+        }),
+      ]);
+    }
+
+    public function update(UpdateJobRequest $request, Job $job) {
+
+      $result = DB::transaction(function () use ($request , $job) {
+
+        $job->where('code' , $job->code)->update([
+          'description' => $request->order_description,
+          'customer_id' => $request->user()->customer->id,
+          'location'    => json_encode($request->order_location),
+        ]);
+
+        $job->services()->sync($request->order_services);
+
+        return $job;
+
+      });
+
+      if( $result ) {
+        return $this->successResponse();
+      }
+
+      return $this->errorResponse();
+
+    } 
 
     public function verification(Job $job) {
       $job->where('code' , $job->code)->first()->schedule()->update([
