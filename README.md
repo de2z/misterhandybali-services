@@ -1,64 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# Mister Handy Bali — API Service
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API backend for **Mister Handy Bali**, a platform that connects customers who need home services with service vendors in Bali. Built with **Laravel 8** and **Laravel Sanctum** as my undergraduate final project (Tugas Akhir) at INSTIKI.
 
-## About Laravel
+This repository is the backend. It is used by:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [misterhandybali-admin](https://github.com/de2z/misterhandybali-admin) — admin panel (Next.js)
+- [misterhandy-admin](https://github.com/de2z/misterhandy-admin) — admin web services panel (Next.js, TypeScript)
+- [misterhandy-app](https://github.com/de2z/misterhandy-app) — client app (TypeScript)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Features
 
-## Learning Laravel
+**Authentication & roles**
+- Token-based authentication with Laravel Sanctum (login, logout, token request, token check and revoke)
+- Role-based access control: `admin` and `customer`, enforced through route middleware
+- Separate token endpoints for customers and vendors
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Customers**
+- Customer self-registration
+- Admin can list, view, update, soft-delete and restore customers
+- Contact management with verification (`vendor` and `customer` contacts)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Vendors & services**
+- Vendor management (CRUD + restore) by admin
+- Service catalogue with a category tree and price history ("price as of" a given date)
+- Vendor-specific services that admin can update or remove
 
-## Laravel Sponsors
+**Jobs (service orders)**
+- Customers create, update and cancel jobs
+- Job verification and status workflow managed by admin
+- Customers can see the assigned vendor, schedule and payment for each job
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+**Scheduling**
+- Admin creates schedules for jobs and assigns or removes staff
 
-### Premium Partners
+**Payments**
+- Payment records per job
+- Customers upload proof of transfer for a payment
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[CMS Max](https://www.cmsmax.com/)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
+**Admin utilities**
+- Dashboard resource counts
+- Global search across resources (spatie/laravel-searchable)
+- Centralized validation messages for the frontend
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tech Stack
 
-## Code of Conduct
+| Layer | Technology |
+| --- | --- |
+| Language | PHP 7.3+ / 8.0 |
+| Framework | Laravel 8 |
+| Auth | Laravel Sanctum |
+| Libraries | laravel-cors, laravel-phone (phone validation), laravel-searchable, laravel-username-generator, Guzzle |
+| Testing | PHPUnit |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## API Overview
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+All protected routes require a Sanctum bearer token: `Authorization: Bearer <token>`.
 
-## License
+| Area | Example endpoints | Access |
+| --- | --- | --- |
+| Auth | `POST /api/login`, `DELETE /api/logout`, `GET /api/me` | Public / authenticated |
+| Registration | `POST /api/customer/registration` | Public |
+| Customers | `GET /api/customer`, `GET /api/customer/{id}/restore` | Admin |
+| Vendors | `GET /api/vendor`, `GET /api/vendor/{id}/service` | Admin |
+| Services | `GET /api/service/tree`, `GET /api/service/priceasoff` | Admin |
+| Jobs | `POST /api/job`, `GET /api/job/{id}/schedule`, `PUT /api/job/{id}/status` | Customer / Admin |
+| Schedules | `POST /api/schedule`, `POST /api/schedule/{id}/staff` | Admin |
+| Payments | `GET /api/payment`, `POST /api/transaction/{payment}/upload` | Admin / Customer |
+| Search | `GET /api/resource/search`, `GET /api/resource/count` | Admin |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+See [`routes/api.php`](routes/api.php) for the full list.
+
+---
+
+## Getting Started
+
+### Requirements
+- PHP 7.3 or newer
+- Composer
+- A database supported by Laravel (configure it in `.env`)
+
+### Installation
+
+```bash
+git clone https://github.com/de2z/misterhandybali-services.git
+cd misterhandybali-services
+
+composer install
+cp .env.example .env
+php artisan key:generate
+
+# set your database credentials in .env, then:
+php artisan migrate --seed
+
+php artisan serve
+```
+
+The API is now available at `http://localhost:8000/api`. Quick check:
+
+```bash
+curl http://localhost:8000/api/test
+# "Hi There !"
+```
+
+### Running tests
+
+```bash
+php artisan test
+```
+
+---
+
+## Project Structure
+
+```
+app/
+  Http/Controllers/   # Auth, Customer, Vendor, Service, Job, Schedule, Payment, ...
+routes/
+  api.php             # all API routes, grouped by role
+database/
+  migrations/         # database schema
+  seeders/            # initial data
+```
+
+---
+
+## Author
+
+**Dede Kurniawan Kadek** — Backend Developer, Bali, Indonesia
+GitHub: [@de2z](https://github.com/de2z)
+
+Built as the final project (Tugas Akhir) for the Bachelor of Computer program, Information Technology Management, INSTIKI.
